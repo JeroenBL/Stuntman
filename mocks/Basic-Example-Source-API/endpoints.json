@@ -1,0 +1,1561 @@
+{
+  "port": 5101,
+  "target": "Example Source API",
+  "basePath": "",
+  "auth": {
+    "type": "oauth2",
+    "tokenPath": "/api/oauth/token",
+    "clientId": "stuntman",
+    "clientSecret": "stuntman-secret"
+  },
+  "resource": {
+    "name": "employee",
+    "idField": "id",
+    "pagination": {
+      "type": "none"
+    },
+    "required": [],
+    "seedRows": [
+      {
+        "id": 1,
+        "externalId": "100000",
+        "employeeId": "100000",
+        "userName": "pieter.berg",
+        "nickName": "Pieter",
+        "givenName": "Pieter",
+        "familyName": "Berg",
+        "displayName": "Pieter van den Berg",
+        "initials": "P.",
+        "familyNamePrefix": "van den",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "pieter.berg@example.com",
+        "businessPhoneFixed": "+31 6 10791933",
+        "businessPhoneMobile": "+31 6 10791933",
+        "contracts": [
+          {
+            "id": 1,
+            "externalId": "100000",
+            "employeeObjectId": 1,
+            "startDate": "2024-01-01T00:00:00.000Z",
+            "endDate": "2024-12-31T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO100",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 1,
+              "externalId": "100000",
+              "name": "Medewerker klantenservice",
+              "code": "JO100"
+            },
+            "managerExternalId": "100000",
+            "department": {
+              "id": 1,
+              "externalId": "100000",
+              "name": "Klantenservice",
+              "code": "DE100",
+              "managerExternalId": "100000"
+            },
+            "costCenter": {
+              "id": 1,
+              "externalId": "100000",
+              "name": "Cost center 1000",
+              "code": "CO100"
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "externalId": "100001",
+        "employeeId": "100001",
+        "userName": "baerbel.koehler",
+        "nickName": "Bärbel",
+        "givenName": "Bärbel",
+        "familyName": "Köhler",
+        "displayName": "Bärbel Köhler",
+        "initials": "B.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "baerbel.koehler@example.com",
+        "businessPhoneFixed": "+49 151 11583866",
+        "businessPhoneMobile": "+49 151 11583866",
+        "contracts": [
+          {
+            "id": 2,
+            "externalId": "100001",
+            "employeeObjectId": 2,
+            "startDate": "2024-01-08T00:00:00.000Z",
+            "endDate": "2025-01-07T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 36,
+              "percentage": 90,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO101",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 2,
+              "externalId": "100001",
+              "name": "Teamleiter",
+              "code": "JO101"
+            },
+            "managerExternalId": "100001",
+            "department": {
+              "id": 2,
+              "externalId": "100001",
+              "name": "Personal",
+              "code": "DE101",
+              "managerExternalId": "100001"
+            },
+            "costCenter": {
+              "id": 2,
+              "externalId": "100001",
+              "name": "Cost center 1001",
+              "code": "CO101"
+            }
+          },
+          {
+            "id": 3,
+            "externalId": "100002",
+            "employeeObjectId": 3,
+            "startDate": "2024-01-15T00:00:00.000Z",
+            "endDate": "2025-01-14T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO102",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 3,
+              "externalId": "100002",
+              "name": "Responsable RH",
+              "code": "JO102"
+            },
+            "managerExternalId": "100002",
+            "department": {
+              "id": 3,
+              "externalId": "100002",
+              "name": "Informatique",
+              "code": "DE102",
+              "managerExternalId": "100002"
+            },
+            "costCenter": {
+              "id": 3,
+              "externalId": "100002",
+              "name": "Cost center 1002",
+              "code": "CO102"
+            }
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "externalId": "100002",
+        "employeeId": "100002",
+        "userName": "francois.lefevre",
+        "nickName": "François",
+        "givenName": "François",
+        "familyName": "Lefèvre",
+        "displayName": "François Lefèvre",
+        "initials": "F.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "francois.lefevre@example.com",
+        "businessPhoneFixed": "+33 6 12 37 57 99",
+        "businessPhoneMobile": "+33 6 12 37 57 99",
+        "contracts": [
+          {
+            "id": 3,
+            "externalId": "100002",
+            "employeeObjectId": 3,
+            "startDate": "2024-01-15T00:00:00.000Z",
+            "endDate": "2025-01-14T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO102",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 3,
+              "externalId": "100002",
+              "name": "Responsable RH",
+              "code": "JO102"
+            },
+            "managerExternalId": "100002",
+            "department": {
+              "id": 3,
+              "externalId": "100002",
+              "name": "Informatique",
+              "code": "DE102",
+              "managerExternalId": "100002"
+            },
+            "costCenter": {
+              "id": 3,
+              "externalId": "100002",
+              "name": "Cost center 1002",
+              "code": "CO102"
+            }
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "externalId": "100003",
+        "employeeId": "100003",
+        "userName": "charlotte.maes",
+        "nickName": "Charlotte",
+        "givenName": "Charlotte",
+        "familyName": "Maes",
+        "displayName": "Charlotte Maes",
+        "initials": "C.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "charlotte.maes@example.com",
+        "businessPhoneFixed": "+32 413 16 77 32",
+        "businessPhoneMobile": "+32 413 16 77 32",
+        "contracts": [
+          {
+            "id": 4,
+            "externalId": "100003",
+            "employeeObjectId": 4,
+            "startDate": "2024-01-22T00:00:00.000Z",
+            "endDate": "2025-01-21T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 24,
+              "percentage": 60,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO103",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 4,
+              "externalId": "100003",
+              "name": "Systeembeheerder",
+              "code": "JO103"
+            },
+            "managerExternalId": "100003",
+            "department": {
+              "id": 4,
+              "externalId": "100003",
+              "name": "Verkoop",
+              "code": "DE103",
+              "managerExternalId": "100003"
+            },
+            "costCenter": {
+              "id": 4,
+              "externalId": "100003",
+              "name": "Cost center 1003",
+              "code": "CO103"
+            }
+          },
+          {
+            "id": 5,
+            "externalId": "100004",
+            "employeeObjectId": 5,
+            "startDate": "2024-01-29T00:00:00.000Z",
+            "endDate": "2025-01-28T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO104",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 5,
+              "externalId": "100004",
+              "name": "Projektledare",
+              "code": "JO104"
+            },
+            "managerExternalId": "100004",
+            "department": {
+              "id": 5,
+              "externalId": "100004",
+              "name": "Ekonomi",
+              "code": "DE104",
+              "managerExternalId": "100004"
+            },
+            "costCenter": {
+              "id": 5,
+              "externalId": "100004",
+              "name": "Cost center 1004",
+              "code": "CO104"
+            }
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "externalId": "100004",
+        "employeeId": "100004",
+        "userName": "lars.karlsson",
+        "nickName": "Lars",
+        "givenName": "Lars",
+        "familyName": "Karlsson",
+        "displayName": "Lars Karlsson",
+        "initials": "L.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "lars.karlsson@example.com",
+        "businessPhoneFixed": "+46 70 139 59 66",
+        "businessPhoneMobile": "+46 70 139 59 66",
+        "contracts": [
+          {
+            "id": 5,
+            "externalId": "100004",
+            "employeeObjectId": 5,
+            "startDate": "2024-01-29T00:00:00.000Z",
+            "endDate": "2025-01-28T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO104",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 5,
+              "externalId": "100004",
+              "name": "Projektledare",
+              "code": "JO104"
+            },
+            "managerExternalId": "100004",
+            "department": {
+              "id": 5,
+              "externalId": "100004",
+              "name": "Ekonomi",
+              "code": "DE104",
+              "managerExternalId": "100004"
+            },
+            "costCenter": {
+              "id": 5,
+              "externalId": "100004",
+              "name": "Cost center 1004",
+              "code": "CO104"
+            }
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "externalId": "100005",
+        "employeeId": "100005",
+        "userName": "malgorzata.wisniewska",
+        "nickName": "Małgorzata",
+        "givenName": "Małgorzata",
+        "familyName": "Wiśniewska",
+        "displayName": "Małgorzata Wiśniewska",
+        "initials": "M.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "malgorzata.wisniewska@example.com",
+        "businessPhoneFixed": "+48 514 751 598",
+        "businessPhoneMobile": "+48 514 751 598",
+        "contracts": [
+          {
+            "id": 6,
+            "externalId": "100005",
+            "employeeObjectId": 6,
+            "startDate": "2024-02-05T00:00:00.000Z",
+            "endDate": "2025-02-04T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 36,
+              "percentage": 90,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO105",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 6,
+              "externalId": "100005",
+              "name": "Księgowy",
+              "code": "JO105"
+            },
+            "managerExternalId": "100005",
+            "department": {
+              "id": 6,
+              "externalId": "100005",
+              "name": "Sprzedaż",
+              "code": "DE105",
+              "managerExternalId": "100005"
+            },
+            "costCenter": {
+              "id": 6,
+              "externalId": "100005",
+              "name": "Cost center 1005",
+              "code": "CO105"
+            }
+          },
+          {
+            "id": 7,
+            "externalId": "100006",
+            "employeeObjectId": 7,
+            "startDate": "2024-02-12T00:00:00.000Z",
+            "endDate": "2025-02-11T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO106",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 7,
+              "externalId": "100006",
+              "name": "Desarrollador",
+              "code": "JO106"
+            },
+            "managerExternalId": "100006",
+            "department": {
+              "id": 7,
+              "externalId": "100006",
+              "name": "Informática",
+              "code": "DE106",
+              "managerExternalId": "100006"
+            },
+            "costCenter": {
+              "id": 7,
+              "externalId": "100006",
+              "name": "Cost center 1006",
+              "code": "CO106"
+            }
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "externalId": "100006",
+        "employeeId": "100006",
+        "userName": "alvaro.rodriguez",
+        "nickName": "Álvaro",
+        "givenName": "Álvaro",
+        "familyName": "Rodríguez",
+        "displayName": "Álvaro Rodríguez",
+        "initials": "Á.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "alvaro.rodriguez@example.com",
+        "businessPhoneFixed": "+34 615 543 531",
+        "businessPhoneMobile": "+34 615 543 531",
+        "contracts": [
+          {
+            "id": 7,
+            "externalId": "100006",
+            "employeeObjectId": 7,
+            "startDate": "2024-02-12T00:00:00.000Z",
+            "endDate": "2025-02-11T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO106",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 7,
+              "externalId": "100006",
+              "name": "Desarrollador",
+              "code": "JO106"
+            },
+            "managerExternalId": "100006",
+            "department": {
+              "id": 7,
+              "externalId": "100006",
+              "name": "Informática",
+              "code": "DE106",
+              "managerExternalId": "100006"
+            },
+            "costCenter": {
+              "id": 7,
+              "externalId": "100006",
+              "name": "Cost center 1006",
+              "code": "CO106"
+            }
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "externalId": "100007",
+        "employeeId": "100007",
+        "userName": "fleur.boer",
+        "nickName": "Fleur",
+        "givenName": "Fleur",
+        "familyName": "Boer",
+        "displayName": "Fleur de Boer",
+        "initials": "F.",
+        "familyNamePrefix": "de",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "fleur.boer@example.com",
+        "businessPhoneFixed": "+31 6 16335464",
+        "businessPhoneMobile": "+31 6 16335464",
+        "contracts": [
+          {
+            "id": 8,
+            "externalId": "100007",
+            "employeeObjectId": 8,
+            "startDate": "2024-02-19T00:00:00.000Z",
+            "endDate": "2025-02-18T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 24,
+              "percentage": 60,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO107",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 8,
+              "externalId": "100007",
+              "name": "HR-adviseur",
+              "code": "JO107"
+            },
+            "managerExternalId": "100007",
+            "department": {
+              "id": 8,
+              "externalId": "100007",
+              "name": "Financiën",
+              "code": "DE107",
+              "managerExternalId": "100007"
+            },
+            "costCenter": {
+              "id": 8,
+              "externalId": "100007",
+              "name": "Cost center 1007",
+              "code": "CO107"
+            }
+          },
+          {
+            "id": 9,
+            "externalId": "100008",
+            "employeeObjectId": 9,
+            "startDate": "2024-02-26T00:00:00.000Z",
+            "endDate": "2025-02-25T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO108",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 9,
+              "externalId": "100008",
+              "name": "Obchodní zástupce",
+              "code": "JO108"
+            },
+            "managerExternalId": "100008",
+            "department": {
+              "id": 9,
+              "externalId": "100008",
+              "name": "Účetnictví",
+              "code": "DE108",
+              "managerExternalId": "100008"
+            },
+            "costCenter": {
+              "id": 9,
+              "externalId": "100008",
+              "name": "Cost center 1008",
+              "code": "CO108"
+            }
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "externalId": "100008",
+        "employeeId": "100008",
+        "userName": "tomas.dvorak",
+        "nickName": "Tomáš",
+        "givenName": "Tomáš",
+        "familyName": "Dvořák",
+        "displayName": "Tomáš Dvořák",
+        "initials": "T.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "tomas.dvorak@example.com",
+        "businessPhoneFixed": "+420 717 127 397",
+        "businessPhoneMobile": "+420 717 127 397",
+        "contracts": [
+          {
+            "id": 9,
+            "externalId": "100008",
+            "employeeObjectId": 9,
+            "startDate": "2024-02-26T00:00:00.000Z",
+            "endDate": "2025-02-25T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO108",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 9,
+              "externalId": "100008",
+              "name": "Obchodní zástupce",
+              "code": "JO108"
+            },
+            "managerExternalId": "100008",
+            "department": {
+              "id": 9,
+              "externalId": "100008",
+              "name": "Účetnictví",
+              "code": "DE108",
+              "managerExternalId": "100008"
+            },
+            "costCenter": {
+              "id": 9,
+              "externalId": "100008",
+              "name": "Cost center 1008",
+              "code": "CO108"
+            }
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "externalId": "100009",
+        "employeeId": "100009",
+        "userName": "sabine.gross",
+        "nickName": "Sabine",
+        "givenName": "Sabine",
+        "familyName": "Groß",
+        "displayName": "Sabine Groß",
+        "initials": "S.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "sabine.gross@example.com",
+        "businessPhoneFixed": "+49 151 17919331",
+        "businessPhoneMobile": "+49 151 17919331",
+        "contracts": [
+          {
+            "id": 10,
+            "externalId": "100009",
+            "employeeObjectId": 10,
+            "startDate": "2024-03-04T00:00:00.000Z",
+            "endDate": "2025-03-04T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 36,
+              "percentage": 90,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO109",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 10,
+              "externalId": "100009",
+              "name": "Teamleiter",
+              "code": "JO109"
+            },
+            "managerExternalId": "100009",
+            "department": {
+              "id": 10,
+              "externalId": "100009",
+              "name": "Personal",
+              "code": "DE109",
+              "managerExternalId": "100009"
+            },
+            "costCenter": {
+              "id": 10,
+              "externalId": "100009",
+              "name": "Cost center 1009",
+              "code": "CO109"
+            }
+          },
+          {
+            "id": 11,
+            "externalId": "100010",
+            "employeeObjectId": 11,
+            "startDate": "2024-03-11T00:00:00.000Z",
+            "endDate": "2025-03-11T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO110",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 11,
+              "externalId": "100010",
+              "name": "Medewerker klantenservice",
+              "code": "JO110"
+            },
+            "managerExternalId": "100010",
+            "department": {
+              "id": 11,
+              "externalId": "100010",
+              "name": "ICT",
+              "code": "DE110",
+              "managerExternalId": "100010"
+            },
+            "costCenter": {
+              "id": 11,
+              "externalId": "100010",
+              "name": "Cost center 1010",
+              "code": "CO110"
+            }
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "externalId": "100010",
+        "employeeId": "100010",
+        "userName": "marloes.berg",
+        "nickName": "Marloes",
+        "givenName": "Marloes",
+        "familyName": "Berg",
+        "displayName": "Marloes van den Berg",
+        "initials": "M.",
+        "familyNamePrefix": "van den",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "marloes.berg@example.com",
+        "businessPhoneFixed": "+31 6 18711264",
+        "businessPhoneMobile": "+31 6 18711264",
+        "contracts": [
+          {
+            "id": 11,
+            "externalId": "100010",
+            "employeeObjectId": 11,
+            "startDate": "2024-03-11T00:00:00.000Z",
+            "endDate": "2025-03-11T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO110",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 11,
+              "externalId": "100010",
+              "name": "Medewerker klantenservice",
+              "code": "JO110"
+            },
+            "managerExternalId": "100010",
+            "department": {
+              "id": 11,
+              "externalId": "100010",
+              "name": "ICT",
+              "code": "DE110",
+              "managerExternalId": "100010"
+            },
+            "costCenter": {
+              "id": 11,
+              "externalId": "100010",
+              "name": "Cost center 1010",
+              "code": "CO110"
+            }
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "externalId": "100011",
+        "employeeId": "100011",
+        "userName": "bjoern.koehler",
+        "nickName": "Björn",
+        "givenName": "Björn",
+        "familyName": "Köhler",
+        "displayName": "Björn Köhler",
+        "initials": "B.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "bjoern.koehler@example.com",
+        "businessPhoneFixed": "+49 151 19503197",
+        "businessPhoneMobile": "+49 151 19503197",
+        "contracts": [
+          {
+            "id": 12,
+            "externalId": "100011",
+            "employeeObjectId": 12,
+            "startDate": "2024-03-18T00:00:00.000Z",
+            "endDate": "2025-03-18T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 24,
+              "percentage": 60,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO111",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 12,
+              "externalId": "100011",
+              "name": "Personalreferentin",
+              "code": "JO111"
+            },
+            "managerExternalId": "100011",
+            "department": {
+              "id": 12,
+              "externalId": "100011",
+              "name": "Buchhaltung",
+              "code": "DE111",
+              "managerExternalId": "100011"
+            },
+            "costCenter": {
+              "id": 12,
+              "externalId": "100011",
+              "name": "Cost center 1011",
+              "code": "CO111"
+            }
+          },
+          {
+            "id": 13,
+            "externalId": "100012",
+            "employeeObjectId": 13,
+            "startDate": "2024-03-25T00:00:00.000Z",
+            "endDate": "2025-03-25T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO112",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 13,
+              "externalId": "100012",
+              "name": "Chargé de projet",
+              "code": "JO112"
+            },
+            "managerExternalId": "100012",
+            "department": {
+              "id": 13,
+              "externalId": "100012",
+              "name": "Comptabilité",
+              "code": "DE112",
+              "managerExternalId": "100012"
+            },
+            "costCenter": {
+              "id": 13,
+              "externalId": "100012",
+              "name": "Cost center 1012",
+              "code": "CO112"
+            }
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "externalId": "100012",
+        "employeeId": "100012",
+        "userName": "gaelle.martin",
+        "nickName": "Gaëlle",
+        "givenName": "Gaëlle",
+        "familyName": "Martin",
+        "displayName": "Gaëlle Martin",
+        "initials": "G.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "gaelle.martin@example.com",
+        "businessPhoneFixed": "+33 6 20 29 51 30",
+        "businessPhoneMobile": "+33 6 20 29 51 30",
+        "contracts": [
+          {
+            "id": 13,
+            "externalId": "100012",
+            "employeeObjectId": 13,
+            "startDate": "2024-03-25T00:00:00.000Z",
+            "endDate": "2025-03-25T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO112",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 13,
+              "externalId": "100012",
+              "name": "Chargé de projet",
+              "code": "JO112"
+            },
+            "managerExternalId": "100012",
+            "department": {
+              "id": 13,
+              "externalId": "100012",
+              "name": "Comptabilité",
+              "code": "DE112",
+              "managerExternalId": "100012"
+            },
+            "costCenter": {
+              "id": 13,
+              "externalId": "100012",
+              "name": "Cost center 1012",
+              "code": "CO112"
+            }
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "externalId": "100013",
+        "employeeId": "100013",
+        "userName": "thomas.claes",
+        "nickName": "Thomas",
+        "givenName": "Thomas",
+        "familyName": "Claes",
+        "displayName": "Thomas Claes",
+        "initials": "T.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "thomas.claes@example.com",
+        "businessPhoneFixed": "+32 421 08 70 63",
+        "businessPhoneMobile": "+32 421 08 70 63",
+        "contracts": [
+          {
+            "id": 14,
+            "externalId": "100013",
+            "employeeObjectId": 14,
+            "startDate": "2024-04-01T00:00:00.000Z",
+            "endDate": "2025-04-01T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 36,
+              "percentage": 90,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO113",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 14,
+              "externalId": "100013",
+              "name": "Teamleader",
+              "code": "JO113"
+            },
+            "managerExternalId": "100013",
+            "department": {
+              "id": 14,
+              "externalId": "100013",
+              "name": "HR",
+              "code": "DE113",
+              "managerExternalId": "100013"
+            },
+            "costCenter": {
+              "id": 14,
+              "externalId": "100013",
+              "name": "Cost center 1013",
+              "code": "CO113"
+            }
+          },
+          {
+            "id": 15,
+            "externalId": "100014",
+            "employeeObjectId": 15,
+            "startDate": "2024-04-08T00:00:00.000Z",
+            "endDate": "2025-04-08T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO114",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 15,
+              "externalId": "100014",
+              "name": "Systemutvecklare",
+              "code": "JO114"
+            },
+            "managerExternalId": "100014",
+            "department": {
+              "id": 15,
+              "externalId": "100014",
+              "name": "IT",
+              "code": "DE114",
+              "managerExternalId": "100014"
+            },
+            "costCenter": {
+              "id": 15,
+              "externalId": "100014",
+              "name": "Cost center 1014",
+              "code": "CO114"
+            }
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "externalId": "100014",
+        "employeeId": "100014",
+        "userName": "maja.sjoberg",
+        "nickName": "Maja",
+        "givenName": "Maja",
+        "familyName": "Sjöberg",
+        "displayName": "Maja Sjöberg",
+        "initials": "M.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "maja.sjoberg@example.com",
+        "businessPhoneFixed": "+46 70 218 78 99",
+        "businessPhoneMobile": "+46 70 218 78 99",
+        "contracts": [
+          {
+            "id": 15,
+            "externalId": "100014",
+            "employeeObjectId": 15,
+            "startDate": "2024-04-08T00:00:00.000Z",
+            "endDate": "2025-04-08T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO114",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 15,
+              "externalId": "100014",
+              "name": "Systemutvecklare",
+              "code": "JO114"
+            },
+            "managerExternalId": "100014",
+            "department": {
+              "id": 15,
+              "externalId": "100014",
+              "name": "IT",
+              "code": "DE114",
+              "managerExternalId": "100014"
+            },
+            "costCenter": {
+              "id": 15,
+              "externalId": "100014",
+              "name": "Cost center 1014",
+              "code": "CO114"
+            }
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "externalId": "100015",
+        "employeeId": "100015",
+        "userName": "krzysztof.kowalski",
+        "nickName": "Krzysztof",
+        "givenName": "Krzysztof",
+        "familyName": "Kowalski",
+        "displayName": "Krzysztof Kowalski",
+        "initials": "K.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "krzysztof.kowalski@example.com",
+        "businessPhoneFixed": "+48 522 670 929",
+        "businessPhoneMobile": "+48 522 670 929",
+        "contracts": [
+          {
+            "id": 16,
+            "externalId": "100015",
+            "employeeObjectId": 16,
+            "startDate": "2024-04-15T00:00:00.000Z",
+            "endDate": "2025-04-15T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 24,
+              "percentage": 60,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO115",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 16,
+              "externalId": "100015",
+              "name": "Kierownik projektu",
+              "code": "JO115"
+            },
+            "managerExternalId": "100015",
+            "department": {
+              "id": 16,
+              "externalId": "100015",
+              "name": "Kadry",
+              "code": "DE115",
+              "managerExternalId": "100015"
+            },
+            "costCenter": {
+              "id": 16,
+              "externalId": "100015",
+              "name": "Cost center 1015",
+              "code": "CO115"
+            }
+          },
+          {
+            "id": 17,
+            "externalId": "100016",
+            "employeeObjectId": 17,
+            "startDate": "2024-04-22T00:00:00.000Z",
+            "endDate": "2025-04-22T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO116",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 17,
+              "externalId": "100016",
+              "name": "Jefe de proyecto",
+              "code": "JO116"
+            },
+            "managerExternalId": "100016",
+            "department": {
+              "id": 17,
+              "externalId": "100016",
+              "name": "Contabilidad",
+              "code": "DE116",
+              "managerExternalId": "100016"
+            },
+            "costCenter": {
+              "id": 17,
+              "externalId": "100016",
+              "name": "Cost center 1016",
+              "code": "CO116"
+            }
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "externalId": "100016",
+        "employeeId": "100016",
+        "userName": "angela.gomez",
+        "nickName": "Ángela",
+        "givenName": "Ángela",
+        "familyName": "Gómez",
+        "displayName": "Ángela Gómez",
+        "initials": "Á.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "angela.gomez@example.com",
+        "businessPhoneFixed": "+34 623 462 862",
+        "businessPhoneMobile": "+34 623 462 862",
+        "contracts": [
+          {
+            "id": 17,
+            "externalId": "100016",
+            "employeeObjectId": 17,
+            "startDate": "2024-04-22T00:00:00.000Z",
+            "endDate": "2025-04-22T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO116",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 17,
+              "externalId": "100016",
+              "name": "Jefe de proyecto",
+              "code": "JO116"
+            },
+            "managerExternalId": "100016",
+            "department": {
+              "id": 17,
+              "externalId": "100016",
+              "name": "Contabilidad",
+              "code": "DE116",
+              "managerExternalId": "100016"
+            },
+            "costCenter": {
+              "id": 17,
+              "externalId": "100016",
+              "name": "Cost center 1016",
+              "code": "CO116"
+            }
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "externalId": "100017",
+        "employeeId": "100017",
+        "userName": "jan.boer",
+        "nickName": "Jan",
+        "givenName": "Jan",
+        "familyName": "Boer",
+        "displayName": "Jan de Boer",
+        "initials": "J.",
+        "familyNamePrefix": "de",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "jan.boer@example.com",
+        "businessPhoneFixed": "+31 6 24254795",
+        "businessPhoneMobile": "+31 6 24254795",
+        "contracts": [
+          {
+            "id": 18,
+            "externalId": "100017",
+            "employeeObjectId": 18,
+            "startDate": "2024-04-29T00:00:00.000Z",
+            "endDate": "2025-04-29T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 36,
+              "percentage": 90,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO117",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 18,
+              "externalId": "100017",
+              "name": "HR-adviseur",
+              "code": "JO117"
+            },
+            "managerExternalId": "100017",
+            "department": {
+              "id": 18,
+              "externalId": "100017",
+              "name": "Personeelszaken",
+              "code": "DE117",
+              "managerExternalId": "100017"
+            },
+            "costCenter": {
+              "id": 18,
+              "externalId": "100017",
+              "name": "Cost center 1017",
+              "code": "CO117"
+            }
+          },
+          {
+            "id": 19,
+            "externalId": "100018",
+            "employeeObjectId": 19,
+            "startDate": "2024-05-06T00:00:00.000Z",
+            "endDate": "2025-05-06T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO118",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 19,
+              "externalId": "100018",
+              "name": "Správce systémů",
+              "code": "JO118"
+            },
+            "managerExternalId": "100018",
+            "department": {
+              "id": 19,
+              "externalId": "100018",
+              "name": "IT oddělení",
+              "code": "DE118",
+              "managerExternalId": "100018"
+            },
+            "costCenter": {
+              "id": 19,
+              "externalId": "100018",
+              "name": "Cost center 1018",
+              "code": "CO118"
+            }
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "externalId": "100018",
+        "employeeId": "100018",
+        "userName": "sarka.novakova",
+        "nickName": "Šárka",
+        "givenName": "Šárka",
+        "familyName": "Nováková",
+        "displayName": "Šárka Nováková",
+        "initials": "Š.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "sarka.novakova@example.com",
+        "businessPhoneFixed": "+420 725 046 728",
+        "businessPhoneMobile": "+420 725 046 728",
+        "contracts": [
+          {
+            "id": 19,
+            "externalId": "100018",
+            "employeeObjectId": 19,
+            "startDate": "2024-05-06T00:00:00.000Z",
+            "endDate": "2025-05-06T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 32,
+              "percentage": 80,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO118",
+              "name": "Permanent"
+            },
+            "jobTitle": {
+              "id": 19,
+              "externalId": "100018",
+              "name": "Správce systémů",
+              "code": "JO118"
+            },
+            "managerExternalId": "100018",
+            "department": {
+              "id": 19,
+              "externalId": "100018",
+              "name": "IT oddělení",
+              "code": "DE118",
+              "managerExternalId": "100018"
+            },
+            "costCenter": {
+              "id": 19,
+              "externalId": "100018",
+              "name": "Cost center 1018",
+              "code": "CO118"
+            }
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "externalId": "100019",
+        "employeeId": "100019",
+        "userName": "guenther.gross",
+        "nickName": "Günther",
+        "givenName": "Günther",
+        "familyName": "Groß",
+        "displayName": "Günther Groß",
+        "initials": "G.",
+        "familyNamePrefix": "",
+        "familyNamePartner": "",
+        "familyNamePartnerPrefix": "",
+        "convention": "B",
+        "businessEmail": "guenther.gross@example.com",
+        "businessPhoneFixed": "+49 151 25838662",
+        "businessPhoneMobile": "+49 151 25838662",
+        "contracts": [
+          {
+            "id": 20,
+            "externalId": "100019",
+            "employeeObjectId": 20,
+            "startDate": "2024-05-13T00:00:00.000Z",
+            "endDate": "2025-05-13T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 24,
+              "percentage": 60,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO119",
+              "name": "Fixed term"
+            },
+            "jobTitle": {
+              "id": 20,
+              "externalId": "100019",
+              "name": "Personalreferentin",
+              "code": "JO119"
+            },
+            "managerExternalId": "100019",
+            "department": {
+              "id": 20,
+              "externalId": "100019",
+              "name": "Buchhaltung",
+              "code": "DE119",
+              "managerExternalId": "100019"
+            },
+            "costCenter": {
+              "id": 20,
+              "externalId": "100019",
+              "name": "Cost center 1019",
+              "code": "CO119"
+            }
+          },
+          {
+            "id": 21,
+            "externalId": "100020",
+            "employeeObjectId": 21,
+            "startDate": "2024-05-20T00:00:00.000Z",
+            "endDate": "2025-05-20T00:00:00.000Z",
+            "allocation": {
+              "hoursPerWeek": 40,
+              "percentage": 100,
+              "sequence": 1
+            },
+            "contractType": {
+              "code": "CO120",
+              "name": "Temporary"
+            },
+            "jobTitle": {
+              "id": 21,
+              "externalId": "100020",
+              "name": "Medewerker klantenservice",
+              "code": "JO120"
+            },
+            "managerExternalId": "100020",
+            "department": {
+              "id": 21,
+              "externalId": "100020",
+              "name": "Klantenservice",
+              "code": "DE120",
+              "managerExternalId": "100020"
+            },
+            "costCenter": {
+              "id": 21,
+              "externalId": "100020",
+              "name": "Cost center 1020",
+              "code": "CO120"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "resources": {
+    "departments": {
+      "name": "department",
+      "idField": "id",
+      "pagination": {
+        "type": "none"
+      },
+      "required": [],
+      "seedRows": [
+        {
+          "id": 1,
+          "externalId": "100000",
+          "name": "Klantenservice",
+          "code": "DE100",
+          "managerExternalId": "100000"
+        },
+        {
+          "id": 2,
+          "externalId": "100001",
+          "name": "Personal",
+          "code": "DE101",
+          "managerExternalId": "100001"
+        },
+        {
+          "id": 3,
+          "externalId": "100002",
+          "name": "Informatique",
+          "code": "DE102",
+          "managerExternalId": "100002"
+        }
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "action": "employees: list",
+      "method": "GET",
+      "path": "/api/employees",
+      "op": "list",
+      "status": "confirmed",
+      "successStatus": 200
+    },
+    {
+      "action": "employees: update",
+      "method": "PATCH",
+      "path": "/api/employees/{id}/businessemail",
+      "op": "update",
+      "status": "confirmed",
+      "successStatus": 200
+    },
+    {
+      "action": "departments: list",
+      "method": "GET",
+      "path": "/api/departments",
+      "op": "list",
+      "status": "confirmed",
+      "successStatus": 200,
+      "resource": "departments"
+    }
+  ]
+}

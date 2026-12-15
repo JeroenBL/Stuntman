@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuntman</title>
+<link rel="icon" href="/_stuntman/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/_stuntman/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/_stuntman/assets/apple-touch-icon.png">
+<!-- Look and feel copied from connector-scout's report viewer: Bootstrap 5.3.3 and its theme, served by server.js, so the page works offline. -->
+<link rel="stylesheet" href="/_stuntman/assets/bootstrap.min.css">
+<link rel="stylesheet" href="/_stuntman/assets/viewer.css">
+<link rel="stylesheet" href="/_stuntman/assets/stuntman.css">
+<style>
+  /* mock UI additions on top of the viewer theme */
+  .panel { border-radius: 0 .5rem .5rem .5rem; }
+  .stat[data-go] { cursor: pointer; } .stat[data-go]:hover .go { color: var(--cx-accent); }
+  .row-click { cursor: pointer; } .row-click:hover > * { background: rgba(122, 77, 255, .08) !important; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; }
+  pre { background: var(--cx-code-bg); border: 1px solid var(--bs-border-color); border-radius: .4rem; padding: .7rem; max-height: 18rem; overflow: auto; margin: 0; color: #d8cff0; font-size: .8rem; }
+  .scroll { max-height: 66vh; overflow: auto; }
+  .dot { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; margin-right: .4rem; }
+  .dot.on { background: #63d28b; box-shadow: 0 0 8px #63d28b; animation: pulse 2s infinite; } .dot.off { background: #ff8a80; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .cut { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .avatar { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .8rem; color: #fff; flex: none; box-shadow: 0 0 10px rgba(122, 77, 255, .25); }
+  .chip { background: var(--cx-info-bg); border: 1px solid #4a3a7a; color: #e3d9ff; border-radius: 99px; padding: .1rem .55rem; font-size: .76rem; white-space: nowrap; display: inline-flex; align-items: center; gap: .35rem; margin: .1rem; }
+  .chip .x { cursor: pointer; opacity: .65; } .chip .x:hover { opacity: 1; color: #ff8a80; }
+  .group-title { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--bs-secondary-color); font-weight: 600; margin-bottom: .4rem; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(30rem, 100%); z-index: 1090; transform: translateX(100%); transition: transform .2s; background: #1c1730; border-left: 1px solid #2f2650; box-shadow: -14px 0 40px rgba(0, 0, 0, .55); display: flex; flex-direction: column; padding: 1rem; overflow: auto; }
+  .drawer.open { transform: none; }
+  .scrim { position: fixed; inset: 0; z-index: 1085; background: rgba(5, 8, 14, .6); display: none; } .scrim.open { display: block; }
+</style>
+</head>
+<body data-page="report">
+<div class="bg"><i></i></div>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img class="side-logo" src="/_stuntman/assets/logo-96.png" alt="Stuntman"><div><div class="title">Stuntman</div><div class="tag">mock</div></div></div>
+    <div class="side-target" id="targetLine"><span id="target">…</span></div>
+    <nav id="tabs" role="tablist"></nav>
+    <div class="side-ver" id="ver"></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <code id="base" class="small"></code>
+      <button id="copyBase" class="btn btn-outline-secondary btn-sm" type="button">Copy URL</button>
+      <span id="conn" class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis"><span class="dot off"></span>connecting</span>
+      <button id="reset" class="btn btn-outline-secondary btn-sm" type="button" title="Back to the seeded data">Reset data</button>
+    </div>
+  <div class="panel">
+
+    <!-- overview -->
+    <section class="view" id="v-dash">
+      <div class="row row-cols-2 row-cols-lg-3 g-2 mb-3" id="kpis"></div>
+      <div class="row g-2 mb-3">
+        <div class="col-lg-8"><div class="stat p-3 h-100"><div class="d-flex align-items-center gap-3 mb-2"><span class="fw-semibold">Calls, last 5 minutes</span><span class="small text-body-secondary ms-auto"><span class="lg" style="background:#8b6cff"></span>ok<span class="lg ms-3" style="background:#ff8a80"></span>errors</span></div><div id="chartCalls"></div></div></div>
+        <div class="col-lg-4"><div class="stat p-3 h-100"><div class="fw-semibold mb-2">Responses</div><div id="chartStatus"></div></div></div>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-lg-6"><div class="stat p-3 h-100"><div class="fw-semibold mb-2">Busiest endpoints</div><div id="topEps"></div></div></div>
+        <div class="col-lg-6"><div class="stat p-3 h-100"><div class="fw-semibold mb-2">Data</div><div class="row row-cols-2 row-cols-xl-3 g-2 mb-3" id="tiles"></div><div class="fw-semibold mb-2">Switched on</div><div id="activeBeh"></div></div></div>
+      </div>
+      
+            <h2 class="h6">Latest requests</h2>
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0"><tbody id="recent"></tbody></table></div>
+      <div id="recentEmpty" class="empty py-4">No calls yet. Point the connector at the base URL above.</div>
+    </section>
+
+    <!-- behavior: tokens, failures, latency, limits -->
+    <section class="view" id="v-beh" hidden>
+      <div class="subpane" data-pane="auth">
+      <div class="stat p-3 mb-3" id="authBox"></div>
+      <div class="stat p-3 mb-3" id="tokenBox" hidden>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="fw-semibold me-2">Access tokens</span>
+          <label class="small text-body-secondary d-flex align-items-center gap-1">expire after <input type="number" class="form-control form-control-sm" style="width:6rem" id="ttl" min="0" value="0"> seconds (0 = never)</label>
+          <button class="btn btn-primary btn-sm" id="ttlSet" type="button">Set</button>
+          <span class="small text-body-secondary" id="tokStat"></span>
+          <button class="btn btn-outline-danger btn-sm ms-auto" id="revoke" type="button" title="Every token stops working: the connector has to log in again">Revoke all tokens now</button>
+        </div>
+      </div>
+      </div>
+      <div class="subpane" data-pane="errors" hidden>
+      <div class="stat p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="fw-semibold me-2">Inject on the next call</span>
+          <button class="btn btn-outline-danger btn-sm fault" data-s="404">404</button>
+          <button class="btn btn-outline-danger btn-sm fault" data-s="409">409</button>
+          <button class="btn btn-outline-warning btn-sm fault" data-s="429">429</button>
+          <button class="btn btn-outline-danger btn-sm fault" data-s="500">500</button>
+          <button class="btn btn-outline-danger btn-sm fault" data-s="401">401</button>
+          <button class="btn btn-outline-danger btn-sm fault" data-s="403">403</button>
+          <button class="btn btn-outline-info btn-sm fault" data-s="0" data-d="5000">slow 5s</button>
+          <span id="queued" class="ms-2 small text-body-secondary"></span>
+          <button class="btn btn-outline-secondary btn-sm ms-auto" id="clearFaults">Clear faults</button>
+        </div>
+      </div>
+      <div class="stat p-3 mb-3">
+        <div class="fw-semibold mb-2">Custom failure</div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <select class="form-select form-select-sm w-auto" id="fStatus" aria-label="Status"><option value="500">500 server error</option><option value="502">502 bad gateway</option><option value="503">503 unavailable</option><option value="400">400 bad request</option><option value="401">401 unauthorized</option><option value="403">403 forbidden</option><option value="404">404 not found</option><option value="409">409 conflict</option><option value="429">429 too many requests</option><option value="0">no error, only a delay</option></select>
+          <select class="form-select form-select-sm w-auto" id="fMethod" aria-label="Method"><option value="">any method</option><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+          <input class="form-control form-control-sm" style="max-width:12rem" id="fPath" placeholder="path contains (optional)" spellcheck="false" aria-label="Path contains">
+          <select class="form-select form-select-sm w-auto" id="fMode" aria-label="How often"><option value="1">next call</option><option value="3">next 3 calls</option><option value="10">next 10 calls</option><option value="always">every call</option></select>
+          <label class="small text-body-secondary d-flex align-items-center gap-1" title="How many of the matching calls fail: 100 = all of them, 50 = about half, picked at random">fail <input type="number" class="form-control form-control-sm" style="width:4.6rem" id="fRate" min="1" max="100" value="100">% of matching calls</label>
+          <label class="small text-body-secondary d-flex align-items-center gap-1">wait <input type="number" class="form-control form-control-sm" style="width:5.6rem" id="fDelay" min="0" step="100" value="0">ms first</label>
+          <button class="btn btn-primary btn-sm" id="fAdd" type="button">Add</button><span id="fMsg" class="small text-danger"></span>
+        </div>
+        <div id="faultList" class="mt-2"></div>
+        <div class="d-flex align-items-center gap-2 mt-3"><span class="small">Latency on every call</span><input type="range" class="form-range" id="lat" min="0" max="3000" step="50" style="max-width:14rem" aria-label="Latency"><span class="small mono" id="latv"></span></div>
+      </div>
+      </div>
+      <div class="subpane" data-pane="limits" hidden>
+      <div class="stat p-3 mb-3" id="limitBox">
+        <div class="fw-semibold mb-2">Limits</div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <span class="small" style="width:9rem">Query parameters</span>
+          <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" id="strictQ"><label class="form-check-label small" for="strictQ">Strict: answer 400 for a parameter the spec and the mock do not know, a missing required one or a value outside its list</label></div>
+          <div class="small text-body-secondary w-100" style="padding-left:9.5rem">Understood on lists: <code>field=value</code>, <code>field__contains|startswith|endswith|gt|gte|lt|lte|ne</code>, <code>filter=a eq "x" and b co "y"</code> (eq ne co sw ew gt ge lt le pr), <code>filter[field][_eq]</code>, <code>sort=-name</code>, <code>q</code>, <code>fields</code>, <code>limit/offset</code>, <code>page/pageSize</code>, <code>startIndex/count</code>.</div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+          <span class="small" style="width:9rem">Rate limit</span>
+          <input type="number" id="rlLimit" min="1" class="form-control form-control-sm" style="width:5.5rem" placeholder="calls" aria-label="Calls">
+          <span class="small text-body-secondary">calls per</span><input type="number" id="rlWin" min="1" class="form-control form-control-sm" style="width:5rem" aria-label="Seconds"><span class="small text-body-secondary">seconds, then 429 with retry-after</span>
+          <input type="number" id="rlRetry" min="1" class="form-control form-control-sm" style="width:4.5rem" aria-label="Retry after"><span class="small text-body-secondary">s</span>
+          <button class="btn btn-primary btn-sm" id="rlSet" type="button">Set</button><button class="btn btn-outline-secondary btn-sm" id="rlOff" type="button">Off</button><span class="small text-body-secondary" id="rlStat"></span>
+        </div>
+        <div id="pagingRows"></div>
+        <div class="small text-danger" id="limMsg"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- entities: one tab per resource -->
+    <section class="view" id="v-ent" hidden>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0" id="entTitle"></h2><span id="entCount"></span>
+        <input class="form-control form-control-sm ms-auto" style="max-width:18rem" id="search" placeholder="Search…" autocomplete="off" aria-label="Search">
+        <button class="btn btn-primary btn-sm" id="addRow" hidden>New</button>
+        <button class="btn btn-outline-secondary btn-sm" id="copyAll" title="Copy all rows as JSON">Copy JSON</button>
+      </div>
+      <div class="table-responsive scroll"><table class="table table-sm table-hover align-middle mb-0"><thead id="entHead"></thead><tbody id="entRows"></tbody></table></div>
+      <div id="entEmpty" class="empty py-4" hidden>Nothing here.</div>
+      <div class="small text-body-secondary mt-2" id="entHint"></div>
+    </section>
+
+    <!-- changes since the baseline -->
+    <section class="view" id="v-chg" hidden>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <h2 class="h5 mb-0">Changes</h2><span id="chgCount"></span><span class="small text-body-secondary" id="chgSince"></span>
+        <button class="btn btn-outline-secondary btn-sm ms-auto" id="chgMark" type="button" title="Start comparing from the data as it is now">Mark as baseline</button>
+      </div>
+      <div id="chgBox"></div>
+    </section>
+
+    <!-- endpoints -->
+    <section class="view" id="v-api" hidden><div id="apiBox"></div></section>
+
+    <!-- requests -->
+    <section class="view" id="v-log" hidden>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <input class="form-control form-control-sm" style="max-width:16rem" id="lq" placeholder="Filter by path or body…" autocomplete="off" aria-label="Filter">
+        <select class="form-select form-select-sm w-auto" id="lm" aria-label="Method"><option value="">all methods</option><option>GET</option><option>POST</option><option>PUT</option><option>PATCH</option><option>DELETE</option></select>
+        <select class="form-select form-select-sm w-auto" id="ls" aria-label="Status"><option value="">all statuses</option><option value="2">2xx</option><option value="4">4xx</option><option value="5">5xx</option><option value="fault">injected faults</option></select>
+        <span class="small text-body-secondary" id="lcount"></span>
+        <button class="btn btn-outline-secondary btn-sm ms-auto" id="lpause" type="button">Pause</button>
+      </div>
+      <div class="table-responsive scroll"><table class="table table-sm align-middle mb-0"><tbody id="logRows"></tbody></table></div>
+      <div id="logEmpty" class="empty py-4">No calls yet.</div>
+    </section>
+
+    <!-- try it -->
+    <section class="view" id="v-try" hidden>
+      <p class="small text-body-secondary">Sends the call through the real routes with valid auth added. It shows up in Requests, and faults and rate limits apply.</p>
+      <select class="form-select form-select-sm mb-2" id="tryEp" aria-label="Endpoint"></select>
+      <div class="input-group input-group-sm mb-2">
+        <span class="input-group-text mono" id="tryMethod">GET</span>
+        <input class="form-control mono" id="tryPath" spellcheck="false" aria-label="Path">
+        <select class="form-select flex-grow-0 w-auto" id="tryCreds" aria-label="Credentials" title="Send valid credentials, none, or wrong ones, to test a failed login">
+          <option value="valid">valid credentials</option><option value="none">no credentials</option><option value="wrong">wrong credentials</option>
+        </select>
+        <button class="btn btn-primary" id="trySend">Send</button><button class="btn btn-outline-secondary" id="tryCurl" type="button" title="Copy as curl">curl</button><button class="btn btn-outline-secondary" id="tryPs" type="button" title="Copy as PowerShell">PowerShell</button>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-1 mb-2" id="tryParams" hidden></div>
+      <textarea class="form-control font-monospace mb-3" id="tryBody" rows="6" spellcheck="false" placeholder="JSON body" aria-label="JSON body"></textarea>
+      <div id="tryOut"></div>
+      <div id="tryHist" class="mt-3"></div>
+    </section>
+  </div>
+  </main>
+</div>
+
+<dialog id="cdlg"><h2 class="h6" id="ct"></h2><p class="small text-body-secondary" id="cm"></p><div class="d-flex gap-2 justify-content-end"><button class="btn btn-outline-secondary btn-sm" id="cno" type="button">Cancel</button><button class="btn btn-danger btn-sm" id="cyes" type="button">Delete</button></div></dialog>
+<!-- record drawer: view, edit, create, relations -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <span class="avatar" id="dAvatar"></span>
+    <div class="flex-grow-1"><h2 class="h6 mb-0" id="dTitle"></h2><div class="small text-body-secondary mono" id="dSub"></div></div>
+    <button class="btn-close" id="dClose" aria-label="Close"></button>
+  </div>
+  <form id="dForm" class="vstack gap-3" autocomplete="off"></form>
+  <div id="dRel" class="mt-4"></div>
+  <div id="dErr" class="mt-3"></div>
+  <div class="mt-auto pt-3 d-flex gap-2"><button class="btn btn-primary flex-fill" id="dSave">Save</button><button class="btn btn-outline-danger" id="dDel">Delete</button></div>
+</aside>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = async (method, path, body) => { const r = await fetch('/_stuntman/' + path, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); return r.json(); };
+const send = (method, path, body, credentials) => api('POST', 'call', { method, path, body, credentials }); // through the real routes, auth added by the server (credentials: valid, none or wrong)
+const pretty = (t) => { try { return JSON.stringify(JSON.parse(t), null, 2); } catch { return t || '(no body)'; } };
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// the same badges as the report viewer
+const badge = (text, kind = 'secondary') => `<span class="badge rounded-pill fw-semibold bg-${kind}-subtle text-${kind}-emphasis">${esc(text)}</span>`;
+const methodBadge = (m) => { const k = { GET: 'info', POST: 'success', PUT: 'warning', PATCH: 'warning', DELETE: 'danger' }[m] || 'secondary'; return `<span class="badge font-monospace bg-${k}-subtle text-${k}-emphasis" style="min-width:3.6rem">${esc(m)}</span>`; };
+const sc = (s) => (s < 300 ? 'success' : s < 400 ? 'info' : s < 500 ? 'warning' : 'danger');
+const result = (o) => `${badge(o.status, sc(o.status))} <span class="small text-body-secondary">${o.ms ?? ''} ms</span>`;
+// the vendor's error text, whatever shape it has
+const errText = (o) => { try { const j = JSON.parse(o.body); return j.errors?.map((e) => e.message || e).join('; ') || j.message || j.error || o.body; } catch { return o.body || ''; } };
+const stat = (label, value, extra = '', go = '') => `<div class="col"><div class="stat" ${go ? `data-go="${esc(go)}"` : ''}><div class="small text-body-secondary">${esc(label)}</div><div class="fw-bold">${value}</div>${extra ? `<div class="small text-body-secondary mt-1 go">${extra}</div>` : ''}</div></div>`;
+
+// ---- styled confirm, copy buttons, and copy-as-code
+const confirmD = (title, msg, ok = 'Delete') => new Promise((res) => {
+  const d = $('#cdlg'); $('#ct').textContent = title; $('#cm').textContent = msg; $('#cyes').textContent = ok;
+  const done = (v) => { d.onclose = null; d.close(); res(v); };
+  $('#cyes').onclick = () => done(true); $('#cno').onclick = () => done(false); d.onclose = () => res(false); d.showModal();
+});
+const copy = (btn, text) => { navigator.clipboard?.writeText(text); const t = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(() => (btn.textContent = t), 1200); };
+const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'", psq = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+function snippet(kind, m, path, body) { // a call that works against this mock, with its credentials
+  const a = S.auth || { type: 'none' }, url = location.origin + path, withBody = body && m !== 'GET', ps = kind === 'ps', hdrs = []; // hdrs: [name, value, value is a shell variable]
+  let pre = '';
+  if (a.type === 'apikey') hdrs.push([a.header || 'x-api-key', a.key]);
+  else if (a.type === 'basic') hdrs.push(['Authorization', 'Basic ' + btoa(a.username + ':' + a.password)]);
+  else if (a.type === 'bearer') hdrs.push(['Authorization', 'Bearer ' + a.token]);
+  else if (a.type === 'oauth2') {
+    const tu = location.origin + S.basePath + (a.tokenPath || '/oauth/token');
+    if (ps) { pre = `$t = (Invoke-RestMethod -Method Post -Uri ${psq(tu)} -Body @{ client_id = ${psq(a.clientId)}; client_secret = ${psq(a.clientSecret)} }).access_token\n`; hdrs.push(['Authorization', 'Bearer $t', 1]); }
+    else { pre = `TOKEN=$(curl -s -X POST ${shq(tu)} -d ${shq('client_id=' + a.clientId + '&client_secret=' + a.clientSecret)} | jq -r .access_token)\n`; hdrs.push(['Authorization', 'Bearer $TOKEN', 1]); }
+  }
+  if (ps) return pre + `Invoke-RestMethod -Method ${m} -Uri ${psq(url)}` + (hdrs.length ? ` -Headers @{ ${hdrs.map(([k, v, x]) => `${psq(k)} = ${x ? `"${v}"` : psq(v)}`).join('; ')} }` : '') + (withBody ? ` -ContentType 'application/json' -Body ${psq(body)}` : '');
+  return pre + `curl -s -X ${m} ${shq(url)}` + hdrs.map(([k, v, x]) => ' -H ' + (x ? `"${k}: ${v}"` : shq(k + ': ' + v))).join('') + (withBody ? ` -H 'content-type: application/json' -d ${shq(body)}` : '');
+}
+
+// ---- state
+let S = { endpoints: [], basePath: '', counts: {}, idFields: {}, schema: {}, faults: [], target: '' }, D = {}, LOG = [];
+let view = (location.hash.slice(1) || 'dash').replace(/^beh$/, 'beh:auth'), q = '', last = {}, opened = new Set();
+const names = () => Object.keys(S.counts);
+const idOf = (n) => S.idFields[n] || 'id';
+const fieldsOf = (n) => [...new Set([...(S.schema[n] || []), ...(D[n] || []).slice(0, 50).flatMap(Object.keys)])];
+const ep = (n, op) => S.endpoints.find((e) => e.resource === n && e.op === op);
+const rowUrl = (e, n, row) => S.basePath + e.path.replace(/\{\w+\}/g, encodeURIComponent(row?.[idOf(n)] ?? ''));
+const once = (key, v, fn) => { const s = JSON.stringify(v); if (last[key] !== s) { last[key] = s; fn(); } };
+const typeOf = (n, f) => { for (const r of D[n] || []) if (r[f] != null) return Array.isArray(r[f]) ? 'object' : typeof r[f]; return 'string'; };
+const tryable = () => S.endpoints.filter((e) => /^(GET|POST|PUT|PATCH|DELETE)$/.test(e.method));
+
+// ---- friendly names: a label for any row, from whatever name-like fields it has
+function labelKeys(n, r) {
+  const f = fieldsOf(n).filter((k) => k !== idOf(n) && typeof r[k] === 'string' && r[k]);
+  const rank = (k) => (/first|given/i.test(k) ? 0 : /prefix/i.test(k) ? 1 : 2); // given, prefix, family: "Jan van Dijk"
+  const person = f.filter((k) => /first|given|last|family|sur/i.test(k) && /name/i.test(k) && !/partner/i.test(k));
+  if (person.length) return person.sort((a, b) => rank(a) - rank(b));
+  const named = f.find((k) => /name|title|label/i.test(k));
+  return named ? [named] : f.length ? [f[0]] : [];
+}
+const label = (n, r) => labelKeys(n, r).map((k) => r[k]).join(' ') || String(r[idOf(n)] ?? '');
+const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+const avatar = (t) => `<span class="avatar" style="background:hsl(${hue(t)} 50% 38%)">${esc(t.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?')}</span>`;
+
+// ---- relations: a resource with two id-like fields, each also found on a different resource, links those two (users - roles through memberships)
+function junctions() {
+  const out = [];
+  for (const j of names()) {
+    if ((D[j] || []).some((r) => Object.values(r).some((v) => v && typeof v === 'object'))) continue; // a link row holds only ids; a contract with a nested department is no junction
+    const hits = [];
+    for (const f of fieldsOf(j).filter((f) => f !== idOf(j) && f !== 'externalId' && /id$/i.test(f))) for (const n of names()) if (n !== j && f !== idOf(n) && fieldsOf(n).includes(f)) hits.push({ n, f });
+    const a = hits[0], b = hits.find((h) => a && h.n !== a.n && h.f !== a.f);
+    if (a && b) out.push({ j, ends: [a, b] });
+  }
+  return out;
+}
+const relationsFor = (n) => junctions().flatMap(({ j, ends }) => ends.filter((e) => e.n === n).map((self) => ({ j, self, other: ends.find((e) => e !== self) })));
+// direct relations: a field named like another resource (nested object or array, or an id such as employeeObjectId), and the reverse (contracts that point at this department)
+const norm = (s) => String(s).toLowerCase().replace(/(objectid|id)$/, '').replace(/[^a-z]/g, '').replace(/s$/, '');
+const resFor = (k) => names().find((n) => norm(n) === norm(k));
+function direct(n, r) {
+  const out = {}, idn = String(r[idOf(n)]);
+  const add = (o, obj, fb) => {
+    const id = obj?.[idOf(o)] ?? fb, full = (D[o] || []).find((x) => String(x[idOf(o)]) === String(id)) || obj;
+    const list = (out[o] ||= []);
+    if (!list.some((x) => x.id === String(id))) list.push({ id: String(id), text: full ? label(o, full) : String(id) });
+  };
+  for (const [k, v] of Object.entries(r)) {
+    const o = resFor(k);
+    if (!o || o === n || v == null) continue;
+    if (Array.isArray(v)) v.forEach((x) => add(o, x));
+    else if (typeof v === 'object') add(o, v);
+    else if (/id$/i.test(k)) add(o, null, v);
+  }
+  for (const m of names()) if (m !== n) for (const x of D[m] || []) {
+    const hit = Object.entries(x).some(([k, v]) => resFor(k) === n && v != null && (Array.isArray(v) ? v.some((y) => String(y?.[idOf(n)]) === idn) : typeof v === 'object' ? String(v[idOf(n)]) === idn : /id$/i.test(k) && String(v) === idn));
+    if (hit) add(m, x);
+  }
+  return out;
+}
+const directCols = (n) => [...new Set((D[n] || []).flatMap((r) => Object.keys(direct(n, r))))];
+const linked = (rel, row) => (D[rel.j] || []).filter((l) => String(l[rel.self.f]) === String(row[rel.self.f])).map((l) => ({ link: l, row: (D[rel.other.n] || []).find((o) => String(o[rel.other.f]) === String(l[rel.other.f])) }));
+
+// ---- navigation: tabs, like the report viewer
+function setView(v) { view = v; location.hash = v; q = ''; $('#search').value = ''; last = {}; show(); }
+window.onhashchange = () => { if (location.hash.slice(1) !== view) { view = location.hash.slice(1) || 'dash'; last = {}; show(); } };
+function show() {
+  const kind = view.startsWith('ent:') ? 'ent' : view.startsWith('beh') ? 'beh' : view;
+  if (kind === 'beh') { sub = view.split(':')[1] || 'auth'; showSub(); } // one page of Configuration
+  document.querySelectorAll('.view').forEach((s) => (s.hidden = s.id !== 'v-' + kind));
+  renderNav(); render();
+}
+const collapsed = JSON.parse(localStorage.menu || '{}'); // menu groups the user folded
+function renderNav() { // the menu on the left
+  const item = (id, text, count) => `<button type="button" class="side-item ${view === id ? 'active' : ''}" data-v="${esc(id)}"><span>${esc(text)}</span>${count != null ? badge(String(count)) : ''}</button>`;
+  const group = (name, items) => { const open = !collapsed[name]; return `<button type="button" class="side-group ${open ? 'open' : ''}" data-g="${name}" aria-expanded="${open}"><span>${name}</span><i></i></button><div class="side-items" ${open ? '' : 'hidden'}>${items}</div>`; };
+  $('#tabs').innerHTML = item('dash', 'Overview')
+    + group('Data', names().map((n) => item('ent:' + n, cap(n), S.counts[n])).join('') + item('chg', 'Changes', S.changed || 0))
+    + group('API', item('api', 'Endpoints', S.endpoints.length) + item('log', 'Requests', LOG.length) + item('try', 'Try it'))
+    + group('Configuration', item('beh:auth', 'Authentication') + item('beh:errors', 'Errors & delay', (S.faults || []).length + (S.latency ? 1 : 0) || null) + item('beh:limits', 'Limits', S.rateLimit ? 'on' : null));
+  document.querySelectorAll('#tabs [data-v]').forEach((b) => (b.onclick = () => setView(b.dataset.v)));
+  document.querySelectorAll('#tabs [data-g]').forEach((b) => (b.onclick = () => { collapsed[b.dataset.g] = b.classList.contains('open'); localStorage.menu = JSON.stringify(collapsed); renderNav(); }));
+}
+
+// ---- renderers (each runs only when its data changed)
+function render() {
+  once('eps', tryable().map((e) => e.method + e.path), () => { // the Try it list
+    const keep = $('#tryEp').value;
+    $('#tryEp').innerHTML = tryable().map((e, i) => `<option value="${i}">${esc(e.method)}  ${esc(e.path)}  —  ${esc(e.action)}</option>`).join('');
+    if (keep) $('#tryEp').value = keep; else $('#tryEp').onchange();
+  });
+  once('nav', [view, S.counts, S.endpoints.length, LOG.length, S.changed, S.faults, S.rateLimit, S.latency], renderNav);
+  if (view === 'dash' || view.startsWith('beh')) once('dash', [S.counts, S.endpoints.map((e) => e.hits), S.faults, S.latency, S.tokenTtl, S.tokens, S.rateLimit, S.strictQuery, S.paging, S.auth, LOG.slice(-6), LOG.length, Math.floor(Date.now() / 10000), S.expect, S.changed], renderDash);
+  else if (view.startsWith('ent:')) once('ent', [view, q, D, S.endpoints.length], renderEnt); // all of D: the role chips depend on the membership rows
+  else if (view === 'api') { if (!document.activeElement?.classList.contains('exp')) once('api', [S.endpoints, S.expect], renderApi); }
+  else if (view === 'chg') once('chg', CH, renderChg);
+  else if (view === 'log') once('log', [LOG, [...opened], lf, paused], renderLog);
+}
+
+// what the connector has to send, from the auth block of endpoints.json
+function renderAuth() {
+  const a = S.auth || { type: 'none' }, url = location.origin + S.basePath;
+  const rows = {
+    none: [],
+    apikey: [['Header', a.header || 'x-api-key'], ['API key', a.key]],
+    basic: [['Username', a.username], ['Password', a.password]],
+    bearer: [['Header', 'Authorization'], ['Token', a.token], ['Sent as', 'Bearer ' + a.token]],
+    oauth2: [['Token URL', url + (a.tokenPath || '/oauth/token')], ['Client id', a.clientId], ['Client secret', a.clientSecret]],
+  }[a.type] || [];
+  $('#authBox').innerHTML = `<div class="d-flex align-items-center gap-2 mb-2"><span class="fw-semibold">Authentication</span>${badge(a.type, a.type === 'none' ? 'secondary' : 'info')}</div>`
+    + (rows.length ? `<table class="table table-sm align-middle mb-0"><tbody>${rows.map(([k, v]) => `<tr><td class="text-body-secondary" style="width:9rem">${esc(k)}</td><td><code>${esc(v)}</code></td><td class="text-end"><button class="btn btn-outline-secondary btn-sm copy" data-v="${esc(v)}">Copy</button></td></tr>`).join('')}</tbody></table>`
+      + (a.type === 'oauth2' ? '<div class="small text-body-secondary mt-2">Send the client id and secret to the token URL (a Basic header, or client_id and client_secret in the body), then use the access token as a Bearer token.</div>' : '')
+      : '<div class="small text-body-secondary">No login: the connector sends no credentials.</div>');
+  document.querySelectorAll('#authBox .copy').forEach((b) => (b.onclick = () => navigator.clipboard?.writeText(b.dataset.v)));
+}
+
+// ---- overview: numbers, a calls chart, response codes, busiest endpoints, what is switched on
+const logTime = (t) => { const [h, m, s] = t.split(':').map(Number), d = new Date(); let ms = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m, s); if (ms > Date.now() + 60000) ms -= 864e5; return ms; }; // the log stores UTC clock times
+function callsChart() {
+  const N = 30, W = 10000, end = Math.ceil(Date.now() / W) * W, start = end - N * W, bk = Array.from({ length: N }, (_, i) => ({ t: start + i * W, ok: 0, err: 0 }));
+  for (const r of LOG) { const i = Math.floor((logTime(r.t) - start) / W); if (i >= 0 && i < N) bk[i][r.status >= 400 ? 'err' : 'ok']++; }
+  if (!bk.some((b) => b.ok + b.err)) return '<div class="empty py-4">No calls in the last 5 minutes.</div>';
+  const max = Math.max(3, ...bk.map((b) => b.ok + b.err)), L = 30, Wd = 600, H = 150, base = 128, bw = (Wd - L) / N, y = (n) => base - (n / max) * (base - 8);
+  const bars = bk.map((b, i) => { const x = L + i * bw + 1, w = bw - 2, hOk = base - y(b.ok), hErr = base - y(b.err), tt = new Date(b.t).toISOString().slice(11, 19) + ' UTC: ' + (b.ok + b.err) + ' calls' + (b.err ? ', ' + b.err + ' errors' : '');
+    return `<g><rect x="${x}" y="0" width="${w}" height="${base}" fill="transparent"/>${b.ok ? `<rect x="${x}" y="${base - hOk}" width="${w}" height="${hOk}" rx="2" fill="#8b6cff"/>` : ''}${b.err ? `<rect x="${x}" y="${base - hOk - hErr - (b.ok ? 2 : 0)}" width="${w}" height="${hErr}" rx="2" fill="#ff8a80"/>` : ''}<title>${tt}</title></g>`; }).join('');
+  return `<svg viewBox="0 0 ${Wd} ${H}" class="w-100" role="img" aria-label="Calls per 10 seconds, last 5 minutes"><line x1="${L}" x2="${Wd}" y1="${base}" y2="${base}" stroke="#2f2650"/><line x1="${L}" x2="${Wd}" y1="${y(max)}" y2="${y(max)}" stroke="#2f2650" stroke-dasharray="3 4"/>
+    <text x="${L - 6}" y="${base}" fill="#a49cb8" font-size="10" text-anchor="end">0</text><text x="${L - 6}" y="${y(max) + 4}" fill="#a49cb8" font-size="10" text-anchor="end">${max}</text>
+    <text x="${L}" y="${H - 4}" fill="#a49cb8" font-size="10">5 min ago</text><text x="${Wd}" y="${H - 4}" fill="#a49cb8" font-size="10" text-anchor="end">now</text>${bars}</svg>`;
+}
+function statusChart() {
+  const cls = [['2xx', 'success', '#63d28b', (s) => s < 300], ['3xx', 'redirect', '#6db3ff', (s) => s >= 300 && s < 400], ['4xx', 'client error', '#f0b44c', (s) => s >= 400 && s < 500], ['5xx', 'server error', '#ff8a80', (s) => s >= 500]];
+  const rows = cls.map(([k, name, color, f]) => ({ k, name, color, n: LOG.filter((r) => f(r.status)).length })).filter((x) => x.n);
+  if (!rows.length) return '<div class="empty py-4">No calls yet.</div>';
+  return `<div class="seg mb-3" role="img" aria-label="Response codes">${rows.map((x) => `<i style="flex:${x.n};background:${x.color}" title="${x.k}: ${x.n}"></i>`).join('')}</div>`
+    + rows.map((x) => `<div class="d-flex align-items-center small mb-1"><span class="lg" style="background:${x.color}"></span>${x.k} ${x.name}<span class="ms-auto mono">${x.n} <span class="text-body-secondary">${Math.round((100 * x.n) / LOG.length)}%</span></span></div>`).join('');
+}
+function topEndpoints() {
+  const top = S.endpoints.filter((e) => e.hits).sort((a, b) => b.hits - a.hits).slice(0, 5), max = top[0]?.hits || 1;
+  return top.length ? top.map((e) => `<div class="mb-2"><div class="d-flex align-items-center gap-2 small mb-1">${methodBadge(e.method)}<code class="cut" style="max-width:none;flex:1">${esc(e.path)}</code><span class="mono">${e.hits}</span></div><div class="hbar" style="width:${Math.max(2, (100 * e.hits) / max)}%"></div></div>`).join('') : '<div class="empty py-4">Nothing called yet.</div>';
+}
+function activeBehaviour() {
+  const c = [...(S.faults || []).map((f) => 'Failure: ' + faultText(f))];
+  if (S.latency) c.push(`Latency ${S.latency} ms on every call`);
+  if (S.rateLimit) c.push(`Rate limit ${S.rateLimit.limit} per ${S.rateLimit.windowSec} s`);
+  if (S.tokenTtl) c.push(`Tokens expire after ${S.tokenTtl} s`);
+  for (const [n, pg] of Object.entries(S.paging || {})) if (pg.type !== 'none') c.push(`Paging ${n}: ${pg.type}, ${pg.defaultLimit} per page`);
+  return c.length ? c.map((t) => `<span class="chip">${esc(t)}</span>`).join(' ') : '<span class="small text-body-secondary">Nothing special: every call is answered normally.</span>';
+}
+function renderOverview() {
+  const hitsTotal = S.endpoints.reduce((n, e) => n + e.hits, 0), called = S.endpoints.filter((e) => e.hits).length, tot = S.endpoints.length, ex = S.expect || [], exOk = ex.filter((x) => x.ok).length;
+  const err = LOG.filter((r) => r.status >= 400).length, avg = LOG.length ? Math.round(LOG.reduce((n, r) => n + r.ms, 0) / LOG.length) : null;
+  $('#kpis').innerHTML = stat('Calls', `<span class="big">${hitsTotal}</span>`, 'see requests →', 'log')
+    + stat('Errors', `<span class="big">${LOG.length ? Math.round((100 * err) / LOG.length) + '%' : '—'}</span>`, `${err} of the last ${LOG.length} calls`, 'log')
+    + stat('Average response', `<span class="big">${avg == null ? '—' : avg + ' ms'}</span>`, S.latency ? `includes ${S.latency} ms set latency` : 'last ' + LOG.length + ' calls', 'log')
+    + stat('Endpoints called', `<span class="big">${called}/${tot}</span>`, 'see coverage →', 'api')
+    + stat('Expected calls', `<span class="big">${ex.length ? exOk + '/' + ex.length : '—'}</span>`, ex.length ? 'met' : 'none set: see Endpoints', 'api')
+    + stat('Data changes', `<span class="big">${S.changed || 0}</span>`, 'see changes →', 'chg');
+  document.querySelectorAll('#kpis [data-go]').forEach((t) => (t.onclick = () => setView(t.dataset.go)));
+  $('#chartCalls').innerHTML = callsChart(); $('#chartStatus').innerHTML = statusChart(); $('#topEps').innerHTML = topEndpoints(); $('#activeBeh').innerHTML = activeBehaviour();
+}
+
+function renderDash() {
+  $('#tiles').innerHTML = names().map((n) => stat(cap(n), `<span class="big">${S.counts[n]}</span>`, 'manage →', 'ent:' + n)).join('')
+;
+  document.querySelectorAll('#tiles [data-go]').forEach((t) => (t.onclick = () => setView(t.dataset.go)));
+  renderOverview();
+  renderAuth();
+  $('#faultList').innerHTML = S.faults.map((f, i) => `<span class="chip">${esc(faultText(f))}<span class="x" data-rmf="${i}" title="remove">✕</span></span>`).join('');
+  if (document.activeElement !== $('#lat')) { $('#lat').value = S.latency || 0; $('#latv').textContent = (S.latency || 0) + ' ms'; }
+  $('#tokenBox').hidden = S.auth?.type !== 'oauth2'; $('#tokStat').textContent = `${S.tokens || 0} active`;
+  if (document.activeElement !== $('#ttl')) $('#ttl').value = S.tokenTtl || 0;
+  renderLimits();
+  $('#queued').textContent = S.faults.length ? `${S.faults.length} queued: ` + S.faults.map((f) => (f.status || 'slow') + '×' + (f.times ?? '∞')).join(', ') : '';
+  const recent = LOG.slice(-6).reverse();
+  $('#recentEmpty').hidden = recent.length > 0;
+  $('#recent').innerHTML = recent.map((r) => logRow(r)).join('');
+}
+
+function renderEnt() {
+  const n = view.slice(4), idf = idOf(n), all = D[n] || [], f = fieldsOf(n);
+  const rels = relationsFor(n), canNew = true, canEdit = true, canDel = true; // without an API endpoint the mock changes its data directly
+  $('#entTitle').textContent = cap(n);
+  $('#addRow').hidden = !canNew;
+  const lk = new Set(labelKeys(n, all[0] || {}));
+  const dcols = directCols(n), cols = f.filter((k) => k !== idf && !lk.has(k) && !(resFor(k) && resFor(k) !== n && typeOf(n, k) === 'object'));
+  const needle = q.trim().toLowerCase();
+  const rows = needle ? all.filter((r) => JSON.stringify(r).toLowerCase().includes(needle)) : all;
+  $('#entCount').innerHTML = badge(rows.length === all.length ? String(all.length) : `${rows.length} of ${all.length}`);
+  $('#entHint').textContent = ['create', 'update', 'delete'].every((o) => ep(n, o)) ? '' : "Changes without an API endpoint are made directly in the mock's data.";
+  $('#entHead').innerHTML = `<tr><th>${esc(cap(n))}</th>` + cols.map((c) => `<th>${esc(c)}</th>`).join('') + dcols.map((o) => `<th>${esc(cap(o))}</th>`).join('') + rels.map((r) => `<th>${esc(cap(r.other.n))}</th>`).join('') + ((canNew || canDel) ? '<th></th>' : '') + '</tr>';
+  $('#entRows').innerHTML = rows.map((r) => {
+    const l = label(n, r);
+    const cell = (c) => typeof r[c] === 'boolean'
+      ? `<div class="form-check form-switch m-0"><input class="form-check-input tog" type="checkbox" data-f="${esc(c)}" ${r[c] ? 'checked' : ''} ${canEdit ? '' : 'disabled'} aria-label="${esc(c)}"></div>`
+      : esc(typeof r[c] === 'object' && r[c] ? JSON.stringify(r[c]) : r[c]);
+    return `<tr class="row-click" data-id="${esc(r[idf])}"><td><div class="d-flex align-items-center gap-2">${avatar(l)}<div><div class="fw-semibold small text-nowrap lh-sm">${esc(l)}</div><div class="text-body-secondary mono lh-sm" style="font-size:.72rem">${esc(idf)} ${esc(r[idf])}</div></div></div></td>`
+      + cols.map((c) => `<td class="mono cut" title="${esc(typeof r[c] === 'object' && r[c] ? JSON.stringify(r[c]) : r[c])}">${cell(c)}</td>`).join('')
+      + dcols.map((o) => `<td>${(direct(n, r)[o] || []).map((x) => `<span class="chip">${esc(x.text)}</span>`).join('') || '<span class="text-body-secondary">—</span>'}</td>`).join('')
+      + rels.map((rel) => `<td>${linked(rel, r).map((x) => `<span class="chip">${esc(x.row ? label(rel.other.n, x.row) : x.link[rel.other.f])}</span>`).join('') || '<span class="text-body-secondary">—</span>'}</td>`).join('') + ((canNew || canDel) ? `<td class="text-end text-nowrap">${canNew ? '<button class="btn btn-outline-secondary btn-sm py-0 px-2 me-1" data-dup title="Duplicate">⧉</button>' : ''}${canDel ? '<button class="btn btn-outline-danger btn-sm py-0 px-2" data-del title="Delete">✕</button>' : ''}</td>` : '') + '</tr>';
+  }).join('');
+  $('#entEmpty').hidden = rows.length > 0;
+  const byId = (el) => all.find((r) => String(r[idf]) === el.closest('tr').dataset.id);
+  document.querySelectorAll('#entRows tr[data-id]').forEach((tr) => (tr.onclick = () => openDetail(n, byId(tr))));
+  document.querySelectorAll('#entRows [data-dup]').forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); openDetail(n, null, byId(b)); }));
+  document.querySelectorAll('#entRows [data-del]').forEach((b) => (b.onclick = async (ev) => {
+    ev.stopPropagation(); const r = byId(b);
+    if (!(await confirmD(`Delete ${label(n, r)}?`, 'This removes the record from the mock.'))) return;
+    const o = await dataApi.remove(n, r); if (o.status >= 300) alert(`${o.status}\n${errText(o)}`); await poll();
+  }));
+  document.querySelectorAll('#entRows .tog').forEach((c) => { c.onclick = (ev) => ev.stopPropagation(); c.onchange = async () => { // flip a boolean (active) in place
+    const r = byId(c);
+    const o = await dataApi.update(n, r, { [c.dataset.f]: c.checked }); if (o.status >= 300) alert(`${o.status}\n${errText(o)}`); await poll(); }; });
+  $('#addRow').onclick = () => openDetail(n, null);
+  $('#copyAll').onclick = () => navigator.clipboard?.writeText(JSON.stringify(all, null, 2));
+}
+
+function renderApi() {
+  const total = S.endpoints.length, called = S.endpoints.filter((e) => e.hits).length, pct = total ? Math.round((100 * called) / total) : 0;
+  const ex = Object.fromEntries((S.expect || []).map((x) => [x.key, x])), groups = {}; S.endpoints.forEach((e) => (groups[e.resource] ||= []).push(e));
+  $('#apiBox').innerHTML = expSummary() + `<div class="stat p-3 mb-3"><div class="d-flex justify-content-between small mb-1"><span>Coverage: endpoints the connector has called</span><span>${called}/${total}</span></div><div class="progress" style="height:.5rem"><div class="progress-bar bg-${pct === 100 ? 'success' : 'primary'}" style="width:${pct}%"></div></div></div>`
+    + Object.entries(groups).map(([n, list]) => `<div class="group-title">${esc(cap(n))}</div><div class="table-responsive mb-3"><table class="table table-sm table-hover align-middle mb-0" style="table-layout:fixed"><tbody>`
+      + list.map((e) => `<tr><td style="width:5rem">${methodBadge(e.method)}</td><td><code>${esc(e.path)}</code>${e.query?.length ? `<div class="small text-body-secondary text-truncate" title="${esc(e.query.map(paramHint).join(', '))}">? ${esc(e.query.map(paramHint).join(', '))}</div>` : ''}</td>
+        <td class="small text-body-secondary d-none d-md-table-cell text-truncate" style="width:8rem">${esc(e.action)}</td><td style="width:5.5rem">${e.status === 'assumed' ? badge('assumed', 'warning') : ''}</td>
+        <td class="text-nowrap small" style="width:21rem">${(() => { const k = e.method + ' ' + e.path, x = ex[k]; return `<span class="text-body-secondary">at least</span> <input type="number" min="0" class="form-control form-control-sm d-inline-block exp" data-k="${esc(k)}" data-w="min" style="width:3.6rem" placeholder="any" title="Fewest calls expected. Empty: no minimum." aria-label="At least" value="${x?.min ?? ''}"> <span class="text-body-secondary">at most</span> <input type="number" min="0" class="form-control form-control-sm d-inline-block exp" data-k="${esc(k)}" data-w="max" style="width:3.6rem" placeholder="any" title="Most calls allowed. Empty: no maximum." aria-label="At most" value="${x?.max ?? ''}"> ${x ? badge(x.ok ? 'met' : 'not met', x.ok ? 'success' : 'danger') : ''}`; })()}</td>
+        <td class="text-end text-nowrap" style="width:8rem">${badge('×' + e.hits, e.hits ? 'success' : 'secondary')} <button class="btn btn-outline-secondary btn-sm ms-1 tryit" data-k="${esc(e.method + ' ' + e.path)}">Try</button></td></tr>`).join('')
+      + '</tbody></table></div>').join('');
+  if ($('#expReport')) $('#expReport').onclick = (e) => copy(e.target, expReport());
+  document.querySelectorAll('.tryit').forEach((b) => (b.onclick = () => {
+    const i = tryable().findIndex((e) => e.method + ' ' + e.path === b.dataset.k);
+    setView('try'); if (i >= 0) { $('#tryEp').value = i; $('#tryEp').onchange(); }
+  }));
+}
+
+const logRow = (r, fresh) => `<tr class="row-click${fresh ? ' flash' : ''}" data-n="${r.n}"><td class="text-body-secondary mono">${esc(r.t)}</td><td>${methodBadge(r.method)}</td><td><code>${esc(r.path)}</code></td>
+  <td>${badge(r.status, sc(r.status))}${r.assumed ? ' ' + badge('assumed', 'warning') : ''}${r.fault ? ' ' + badge('fault', 'danger') : ''}</td><td class="text-body-secondary text-end small">${r.ms} ms</td></tr>`;
+const lf = { q: '', m: '', s: '' }; let paused = false, seenN = null;
+const lmatch = (r) => (!lf.m || r.method === lf.m) && (!lf.s || (lf.s === 'fault' ? r.fault : String(r.status)[0] === lf.s)) && (!lf.q || (r.path + ' ' + r.req + ' ' + r.res).toLowerCase().includes(lf.q));
+function renderLog() {
+  const top = LOG.at(-1)?.n ?? 0, rows = LOG.slice().reverse().filter(lmatch);
+  if (seenN > top) seenN = null; // the log was reset
+  $('#logEmpty').hidden = rows.length > 0; $('#logEmpty').textContent = LOG.length ? 'No calls match the filter.' : 'No calls yet.';
+  $('#lcount').textContent = rows.length === LOG.length ? `${LOG.length} calls` : `${rows.length} of ${LOG.length}`;
+  $('#lpause').textContent = paused ? 'Resume' : 'Pause'; $('#lpause').classList.toggle('btn-warning', paused);
+  $('#logRows').innerHTML = rows.map((r) => logRow(r, seenN != null && r.n > seenN) + (opened.has(r.n) ? `<tr><td colspan="5"><div class="row g-2">
+    <div class="col-md-6"><div class="small text-body-secondary mb-1">request</div><pre>${esc(pretty(r.req))}</pre></div>
+    <div class="col-md-6"><div class="small text-body-secondary mb-1">response ${r.status}</div><pre>${esc(pretty(r.res))}</pre></div></div>
+    <div class="d-flex gap-2 mt-2"><button class="btn btn-outline-secondary btn-sm" data-cp="curl" data-n="${r.n}">Copy curl</button><button class="btn btn-outline-secondary btn-sm" data-cp="ps" data-n="${r.n}">Copy PowerShell</button><button class="btn btn-outline-secondary btn-sm" data-cp="replay" data-n="${r.n}">Replay in Try it</button></div></td></tr>` : '')).join('');
+  if (seenN != null || LOG.length) seenN = top; // an empty log before the first poll must not make everything look new
+  document.querySelectorAll('#logRows tr[data-n]').forEach((tr) => (tr.onclick = () => { const n = +tr.dataset.n; opened.has(n) ? opened.delete(n) : opened.add(n); last.log = ''; render(); }));
+  document.querySelectorAll('#logRows [data-cp]').forEach((b) => (b.onclick = () => {
+    const r = LOG.find((x) => x.n === +b.dataset.n), body = r.method === 'GET' ? '' : r.req;
+    if (b.dataset.cp === 'replay') { setView('try'); $('#tryMethod').textContent = r.method; $('#tryPath').value = r.path; $('#tryBody').value = body ? pretty(body) : ''; }
+    else copy(b, snippet(b.dataset.cp, r.method, r.path, body));
+  }));
+}
+
+// ---- changing data: through the API endpoint when there is one, else straight in the mock's data
+const rowCall = async (method, n, body, id) => {
+  const r = await fetch(`/_stuntman/row?resource=${encodeURIComponent(n)}` + (id != null ? '&id=' + encodeURIComponent(id) : ''), { method, headers: { 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  return { status: r.status, ms: 0, body: await r.text() };
+};
+const dataApi = {
+  create(n, body) { const e = ep(n, 'create'); return e ? send(e.method, S.basePath + e.path, body) : rowCall('POST', n, { row: body }); },
+  update(n, row, body) { const e = ep(n, 'update'); return e ? send(e.method, rowUrl(e, n, row), e.method === 'PUT' ? { ...row, ...body } : body) : rowCall('POST', n, { row: { ...row, ...body } }); },
+  remove(n, row) { const e = ep(n, 'delete'); return e ? send(e.method, rowUrl(e, n, row)) : rowCall('DELETE', n, null, row[idOf(n)]); },
+};
+// ---- nested records (a contract list, an address): one small form per item, nested fields as "allocation.hoursPerWeek"
+const isPlain = (v) => v && typeof v === 'object' && !Array.isArray(v);
+const flat = (o, pre = '') => Object.entries(o).flatMap(([k, v]) => (isPlain(v) ? flat(v, pre + k + '.') : [[pre + k, v]]));
+const unflat = (pairs) => { const o = {}; for (const [p, v] of pairs) { const ks = p.split('.'); let c = o; for (const k of ks.slice(0, -1)) c = c[k] ??= {}; c[ks.at(-1)] = v; } return o; };
+const blank = (o) => unflat(flat(o).map(([p, v]) => [p, typeof v === 'boolean' ? false : typeof v === 'number' ? 0 : typeof v === 'string' ? '' : v]));
+const DATE = /^\d{4}-\d\d-\d\dT00:00:00(\.000)?Z$/;
+function cell([p, v]) {
+  const k = typeof v === 'boolean' ? 'boolean' : typeof v === 'number' ? 'number' : typeof v === 'string' && DATE.test(v) ? 'date' : v !== null && typeof v === 'object' ? 'json' : 'string';
+  const lab = `<label class="form-label small text-body-secondary mb-0">${esc(p)}</label>`;
+  if (k === 'boolean') return `<div class="col-6"><div class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" data-p="${esc(p)}" data-k="boolean" ${v ? 'checked' : ''}><label class="form-check-label small">${esc(p)}</label></div></div>`;
+  const val = k === 'date' ? v.slice(0, 10) : k === 'json' ? JSON.stringify(v) : v ?? '';
+  return `<div class="${k === 'json' ? 'col-12' : 'col-6'}">${lab}<input class="form-control form-control-sm" data-p="${esc(p)}" data-k="${k}" ${v === null ? 'data-null="1"' : ''} type="${k === 'number' ? 'number' : k === 'date' ? 'date' : 'text'}" value="${esc(val)}"></div>`;
+}
+const itemHtml = (o, i, single) => `<div class="stat p-2 mb-2 item"><div class="d-flex mb-1"><span class="small text-body-secondary num">#${i + 1}</span>${single ? '' : '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-auto" data-rmi>Remove</button>'}</div><div class="row g-2">${flat(o).map(cell).join('')}</div></div>`;
+function subHtml(n, f, v) { // null when the field is no nested record: it then gets a JSON box
+  const sample = (D[n] || []).map((r) => r[f]).find((x) => (Array.isArray(x) ? x.some(isPlain) : isPlain(x)));
+  if (!sample) return null;
+  const single = !Array.isArray(sample), items = single ? [isPlain(v) ? v : blank(sample)] : Array.isArray(v) ? v.filter(isPlain) : [];
+  return `<div class="sub" data-f="${esc(f)}" data-t="items" data-single="${single}" data-tpl="${esc(JSON.stringify(blank(single ? sample : sample.find(isPlain))))}"><div class="d-flex align-items-center mb-1"><span class="form-label small text-body-secondary mb-0">${esc(f)}</span>${single ? '' : '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 ms-auto" data-addi>Add</button>'}</div><div class="items">${items.map((o, i) => itemHtml(o, i, single)).join('')}</div></div>`;
+}
+function collectSub(sub) {
+  const items = [...sub.querySelectorAll('.item')].map((it) => unflat([...it.querySelectorAll('[data-p]')].map((el) => {
+    const k = el.dataset.k; let v = k === 'boolean' ? el.checked : k === 'number' ? (el.value === '' ? null : Number(el.value)) : k === 'date' ? (el.value ? el.value + 'T00:00:00.000Z' : '') : k === 'json' ? JSON.parse(el.value) : el.value;
+    if (el.dataset.null && v === '') v = null; return [el.dataset.p, v];
+  })));
+  return sub.dataset.single === 'true' ? items[0] : items;
+}
+$('#dForm').addEventListener('click', (e) => {
+  const sub = e.target.closest('.sub'); if (!sub) return;
+  if (e.target.closest('[data-rmi]')) e.target.closest('.item').remove();
+  else if (e.target.closest('[data-addi]')) sub.querySelector('.items').insertAdjacentHTML('beforeend', itemHtml(JSON.parse(sub.dataset.tpl), sub.querySelectorAll('.item').length, false));
+  sub.querySelectorAll('.item .num').forEach((s, i) => (s.textContent = '#' + (i + 1)));
+});
+
+// ---- changes since the baseline: what the connector created, updated and deleted
+let CH = null;
+const cval = (v) => (v === undefined ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+function renderChg() {
+  if (!CH) return;
+  $('#chgCount').innerHTML = badge(String(CH.count), CH.count ? 'warning' : 'secondary'); $('#chgSince').textContent = 'since ' + CH.since;
+  const parts = Object.entries(CH.resources).filter(([, o]) => o.created.length + o.updated.length + o.deleted.length).map(([n, o]) => {
+    const who = (row) => `<span class="fw-semibold">${esc(label(n, row))}</span> <span class="text-body-secondary mono">${esc(row[o.idField])}</span>`;
+    return `<div class="group-title mt-3">${esc(cap(n))}</div>` + o.created.map((r) => `<div class="stat p-2 mb-2">${badge('created', 'success')} ${who(r)}</div>`).join('')
+      + o.updated.map((u) => { const cur = (D[n] || []).find((r) => String(r[o.idField]) === u.id) || { [o.idField]: u.id };
+        return `<div class="stat p-2 mb-2">${badge('updated', 'warning')} ${who(cur)}<table class="table table-sm mb-0 mt-1"><tbody>${u.fields.map((f) => `<tr><td class="text-body-secondary" style="width:12rem">${esc(f.field)}</td><td class="mono text-danger text-decoration-line-through">${esc(cval(f.before))}</td><td class="mono text-success">${esc(cval(f.after))}</td></tr>`).join('')}</tbody></table></div>`; }).join('')
+      + o.deleted.map((r) => `<div class="stat p-2 mb-2">${badge('deleted', 'danger')} ${who(r)}</div>`).join('');
+  });
+  $('#chgBox').innerHTML = parts.join('') || '<div class="empty py-4">No changes yet. Calls that create, update or delete data show up here.</div>';
+}
+$('#chgMark').onclick = async () => { await api('POST', 'baseline'); CH = null; last.chg = ''; await poll(); };
+
+// ---- expected calls (set in the Endpoints tab)
+const expReport = () => (S.expect || []).map((x) => `${x.ok ? 'PASS' : 'FAIL'} ${x.key}: ${x.count} call${x.count === 1 ? '' : 's'} (expected ${x.min != null && x.max != null ? `${x.min} to ${x.max}` : x.min != null ? 'at least ' + x.min : 'at most ' + x.max})`).join('\n');
+const expSummary = () => { const ex = S.expect || [], ok = ex.filter((x) => x.ok).length; return `<p class="small text-body-secondary"><b>Expected calls</b> turn a connector run into a pass or fail. Per endpoint, fill in how many times the connector should call it: <i>at least</i> (it must be called, e.g. 1) and <i>at most</i> (a limit, e.g. 1 catches a connector that calls it for every person). Leave a box empty for no limit. Each row then shows <span class="badge text-bg-success">met</span> or <span class="badge text-bg-danger">not met</span>.</p>` + (ex.length ? `<div class="stat p-3 mb-3 d-flex align-items-center gap-2"><span class="fw-semibold">Expected calls</span>${badge(`${ok} of ${ex.length} met`, ok === ex.length ? 'success' : 'danger')}<button class="btn btn-outline-secondary btn-sm ms-auto" id="expReport" type="button">Copy report</button></div>` : ''); };
+$('#apiBox').addEventListener('change', async (e) => {
+  if (!e.target.classList.contains('exp')) return; const list = {};
+  document.querySelectorAll('#apiBox .exp').forEach((i) => { if (i.value !== '') (list[i.dataset.k] ||= { key: i.dataset.k })[i.dataset.w] = +i.value; });
+  await api('POST', 'expect', { list: Object.values(list) }); poll();
+});
+
+// ---- limits: rate limit and paging, live
+const pageRow = (n, pg) => `<div class="d-flex align-items-center gap-2 mb-1"><span class="small" style="width:9rem">Paging · ${esc(n)}</span><select class="form-select form-select-sm w-auto pg" data-r="${esc(n)}">${['none', 'offset', 'page'].map((t) => `<option ${pg.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select><input type="number" min="1" class="form-control form-control-sm pg" data-r="${esc(n)}" style="width:5rem" value="${pg.defaultLimit ?? 10}" aria-label="Page size"><span class="small text-body-secondary">per page</span></div>`;
+function renderLimits() {
+  const rl = S.rateLimit; $('#rlStat').textContent = rl ? `on: ${rl.limit} per ${rl.windowSec}s` : 'off';
+  if ($('#limitBox').contains(document.activeElement)) return;
+  $('#strictQ').checked = !!S.strictQuery;
+  $('#rlLimit').value = rl?.limit ?? ''; $('#rlWin').value = rl?.windowSec ?? 60; $('#rlRetry').value = rl?.retryAfterSec ?? 1;
+  $('#pagingRows').innerHTML = Object.entries(S.paging || {}).map(([n, pg]) => pageRow(n, pg)).join('');
+}
+const limits = async (body) => { const o = await api('POST', 'limits', body); $('#limMsg').textContent = o.error || ''; poll(); };
+$('#rlSet').onclick = () => limits({ rateLimit: { limit: +$('#rlLimit').value, windowSec: +$('#rlWin').value || 60, retryAfterSec: +$('#rlRetry').value || 1 } });
+$('#strictQ').onchange = (e) => limits({ strictQuery: e.target.checked });
+$('#rlOff').onclick = () => limits({ rateLimit: null });
+$('#pagingRows').onchange = (e) => { const row = e.target.closest('div'), r = e.target.dataset.r; if (r) limits({ paging: { resource: r, type: row.querySelector('select').value, defaultLimit: +row.querySelector('input').value } }); };
+
+// ---- record drawer: one friendly form for create and edit, plus relations
+const drawer = {
+  show() { $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); },
+  hide() { $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); },
+};
+$('#scrim').onclick = $('#dClose').onclick = drawer.hide;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') drawer.hide(); });
+let cur = null; // { n, row } ; row null = new
+function openDetail(n, row, seed) { // seed: a record to copy into a new one
+  cur = { n, row };
+  const idf = idOf(n), l = row ? label(n, row) : `New ${n}`;
+  $('#dTitle').textContent = l; $('#dSub').textContent = row ? `${idf} ${row[idf]}` : 'not saved yet'; if (!(row ? ep(n, 'update') : ep(n, 'create'))) $('#dSub').textContent += ' · saved directly in the mock (no API endpoint)';
+  $('#dAvatar').outerHTML = avatar(l).replace('class="avatar"', 'class="avatar" id="dAvatar"');
+  $('#dErr').innerHTML = '';
+  $('#dSave').hidden = false;
+  $('#dDel').hidden = !row;
+  const first = (D[n] || [])[0] || {};
+  $('#dForm').innerHTML = fieldsOf(n).filter((f) => f !== idf).map((f) => {
+    const t = typeOf(n, f), v = row ? row[f] : seed ? seed[f] : t === 'boolean' ? first[f] ?? false : '', id = 'f_' + f;
+    const ro = false;
+    const sh = t === 'object' ? subHtml(n, f, v) : null; if (sh) return sh;
+    if (t === 'boolean') return `<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="${esc(id)}" data-f="${esc(f)}" data-t="boolean" ${v ? 'checked' : ''} ${ro ? 'disabled' : ''}><label class="form-check-label" for="${esc(id)}">${esc(f)}</label></div>`;
+    const val = v == null ? '' : t === 'object' ? JSON.stringify(v) : v;
+    return `<div><label class="form-label small text-body-secondary mb-1" for="${esc(id)}">${esc(f)}</label><input class="form-control form-control-sm" id="${esc(id)}" data-f="${esc(f)}" data-t="${t}" type="${t === 'number' ? 'number' : 'text'}" value="${esc(val)}" ${ro ? 'disabled' : ''}></div>`;
+  }).join('');
+  renderRel();
+  drawer.show();
+}
+function renderRel() {
+  const { n, row } = cur;
+  const dir = !row ? '' : Object.entries(direct(n, row)).map(([o, xs]) => `<div class="stat p-3 mb-3"><div class="group-title">${esc(cap(o))}</div><div>${xs.map((x) => `<span class="chip">${esc(x.text)}</span>`).join('')}</div></div>`).join('');
+  $('#dRel').innerHTML = dir + (!row ? '' : relationsFor(n).map((rel, i) => {
+    const have = linked(rel, row), haveIds = new Set(have.map((x) => String(x.link[rel.other.f])));
+    const free = (D[rel.other.n] || []).filter((o) => !haveIds.has(String(o[rel.other.f])));
+    const canAdd = ep(rel.j, 'create'), canRm = ep(rel.j, 'delete');
+    return `<div class="stat p-3 mb-3"><div class="group-title">${esc(cap(rel.other.n))}</div>
+      <div class="mb-2">${have.map((x, k) => `<span class="chip">${esc(x.row ? label(rel.other.n, x.row) : x.link[rel.other.f])}${canRm ? `<span class="x" data-rm="${i}:${k}" title="remove">✕</span>` : ''}</span>`).join('') || '<span class="text-body-secondary small">none yet</span>'}</div>
+      ${canAdd && free.length ? `<div class="input-group input-group-sm"><select class="form-select" data-sel="${i}" aria-label="Add ${esc(rel.other.n)}">${free.map((o) => `<option value="${esc(o[rel.other.f])}">${esc(label(rel.other.n, o))}</option>`).join('')}</select><button class="btn btn-outline-secondary" data-add="${i}">Add</button></div>` : ''}</div>`;
+  }).join(''));
+  const rels = relationsFor(n), run = async (p) => { const o = await p; $('#dErr').innerHTML = o.status >= 300 ? `<div class="alert alert-danger py-2 mb-0 small">${result(o)} ${esc(errText(o))}</div>` : ''; await poll(); cur.row = (D[n] || []).find((r) => String(r[idOf(n)]) === String(row[idOf(n)])) || row; renderRel(); };
+  document.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => { const rel = rels[+b.dataset.add], v = document.querySelector(`[data-sel="${b.dataset.add}"]`).value, e = ep(rel.j, 'create'); run(send(e.method, S.basePath + e.path, { [rel.self.f]: row[rel.self.f], [rel.other.f]: v })); }));
+  document.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { const [i, k] = b.dataset.rm.split(':').map(Number), rel = rels[i], x = linked(rel, row)[k], e = ep(rel.j, 'delete'); run(send(e.method, rowUrl(e, rel.j, x.link))); }));
+}
+$('#dSave').onclick = async () => {
+  const { n, row } = cur, body = {};
+  for (const el of document.querySelectorAll('#dForm [data-f]')) {
+    const f = el.dataset.f, t = el.dataset.t;
+    let v; try { v = el.classList.contains('sub') ? collectSub(el) : t === 'boolean' ? el.checked : el.value; } catch { $('#dErr').innerHTML = `<div class="alert alert-danger py-2 mb-0 small">${esc(f)} has a field that is not valid JSON</div>`; return; }
+    if (t === 'number' && v !== '') v = Number(v);
+    if (t === 'object' && v) { try { v = JSON.parse(v); } catch { $('#dErr').innerHTML = `<div class="alert alert-danger py-2 mb-0 small">${esc(f)} is not valid JSON</div>`; return; } }
+    if (row ? JSON.stringify(v ?? '') === JSON.stringify(row[f] ?? '') : v !== '') body[f] = v; // edit: only what changed; new: skip empty fields
+  }
+  
+  if (row && !Object.keys(body).length) return drawer.hide();
+  const o = row ? await dataApi.update(n, row, body) : await dataApi.create(n, body);
+  if (o.status < 300) { drawer.hide(); poll(); } else $('#dErr').innerHTML = `<div class="alert alert-danger py-2 mb-0 small">${result(o)} ${esc(errText(o))}<details class="mt-1"><summary class="small">raw</summary><pre class="mt-1">${esc(pretty(o.body))}</pre></details></div>`;
+};
+$('#dDel').onclick = async () => {
+  const { n, row } = cur;
+  if (!(await confirmD(`Delete ${label(n, row)}?`, 'This removes the record from the mock.'))) return;
+  const o = await dataApi.remove(n, row);
+  if (o.status < 300) { drawer.hide(); poll(); } else $('#dErr').innerHTML = `<div class="alert alert-danger py-2 mb-0 small">${result(o)} ${esc(errText(o))}</div>`;
+};
+
+// ---- Try it
+const hist = JSON.parse(sessionStorage.th || '[]');
+function renderHist() {
+  $('#tryHist').innerHTML = hist.length ? '<div class="group-title">Earlier calls</div>' + hist.map((h, i) => `<div><button class="btn btn-link btn-sm p-0 text-start mono" data-h="${i}">${esc(h.m)} ${esc(h.p)}</button> ${badge(h.s, sc(h.s))}</div>`).join('') : '';
+  document.querySelectorAll('#tryHist [data-h]').forEach((b) => (b.onclick = () => { const h = hist[+b.dataset.h]; $('#tryMethod').textContent = h.m; $('#tryPath').value = h.p; $('#tryBody').value = h.b || ''; }));
+}
+const paramHint = (x) => x.name + (x.required ? '*' : '') + (x.enum ? ' (' + x.enum.join('|') + ')' : x.type && x.type !== 'string' ? ' (' + x.type + ')' : '');
+function renderTryParams(e) { // click a parameter to add it to the path
+  const declared = e.query || [], generic = e.op === 'list' ? ['filter', 'sort', 'q', 'fields'].filter((g) => !declared.some((x) => x.name === g)).map((name) => ({ name, generic: true })) : [];
+  $('#tryParams').hidden = !declared.length && !generic.length;
+  $('#tryParams').innerHTML = '<span class="small text-body-secondary me-1">Add query parameter:</span>' + [...declared, ...generic].map((x) => `<button type="button" class="chip chip-btn ${x.generic ? 'dim' : ''}" data-qp="${esc(x.name)}" data-d="${esc(x.default ?? x.enum?.[0] ?? '')}" title="${esc(x.description || (x.generic ? 'understood by the mock' : 'from the spec'))}">${esc(paramHint(x))}</button>`).join('');
+}
+$('#tryParams').onclick = (ev) => { const b = ev.target.closest('[data-qp]'); if (!b) return; const p = $('#tryPath'); p.value += (p.value.includes('?') ? '&' : '?') + b.dataset.qp + '=' + encodeURIComponent(b.dataset.d); p.focus(); };
+$('#tryEp').onchange = () => { // fill the form from the spec: real ids in the path, a sample body from the first record
+  const e = tryable()[+$('#tryEp').value]; if (!e) return;
+  const r0 = (D[e.resource] || [])[0], idf = idOf(e.resource);
+  const pick = (k) => r0?.[Object.keys(r0).find((x) => x.toLowerCase() === k.toLowerCase()) ?? idf] ?? '1';
+  $('#tryMethod').textContent = e.method; $('#tryPath').value = S.basePath + e.path.replace(/\{(\w+)\}/g, (_, k) => encodeURIComponent(pick(k)));
+  let body = '';
+  if (/^(POST|PUT|PATCH)$/.test(e.method)) {
+    const rest = Object.fromEntries(Object.entries(r0 || {}).filter(([k]) => k !== idf));
+    const one = Object.entries(rest).find(([, v]) => typeof v === 'string'); // a PATCH needs only one field
+    body = JSON.stringify(e.op === 'create' || (e.op === 'update' && e.method === 'PUT') ? (r0 ? rest : {}) : e.op === 'update' && one ? { [one[0]]: one[1] } : {}, null, 2);
+  }
+  $('#tryBody').value = body;
+  renderTryParams(e);
+};
+$('#trySend').onclick = async () => {
+  const m = $('#tryMethod').textContent, b = $('#tryBody').value.trim();
+  if (b && m !== 'GET') { try { JSON.parse(b); } catch (e) { $('#tryOut').innerHTML = `<div class="alert alert-danger py-2 small">Invalid JSON: ${esc(e.message)}</div>`; return; } }
+  const o = await send(m, $('#tryPath').value.trim(), b && m !== 'GET' ? b : undefined, $('#tryCreds').value);
+  $('#tryOut').innerHTML = o.status === undefined ? `<div class="alert alert-danger small">${esc(o.error)}</div>` : `<div class="mb-2">${result(o)}</div><pre>${esc(pretty(o.body))}</pre>`;
+  if (o.status !== undefined) { hist.unshift({ m, p: $('#tryPath').value.trim(), b, s: o.status }); hist.length = Math.min(hist.length, 12); sessionStorage.th = JSON.stringify(hist); renderHist(); }
+  poll();
+};
+$('#tryCurl').onclick = (e) => copy(e.target, snippet('curl', $('#tryMethod').textContent, $('#tryPath').value.trim(), $('#tryBody').value.trim()));
+$('#tryPs').onclick = (e) => copy(e.target, snippet('ps', $('#tryMethod').textContent, $('#tryPath').value.trim(), $('#tryBody').value.trim()));
+renderHist();
+
+// ---- chrome
+$('#base').textContent = location.origin;
+$('#copyBase').onclick = () => navigator.clipboard?.writeText(location.origin);
+$('#reset').onclick = async () => { await api('POST', 'reset'); opened.clear(); seenN = null; paused = false; poll(); };
+$('#clearFaults').onclick = async () => { await api('DELETE', 'faults'); poll(); };
+document.querySelectorAll('.fault').forEach((b) => (b.onclick = async () => { await api('POST', 'fault', { status: +b.dataset.s, delayMs: +(b.dataset.d || 0) }); poll(); }));
+$('#search').oninput = (e) => { q = e.target.value; render(); };
+
+// ---- custom failures, latency, log filters
+const faultText = (f) => [f.method || 'any method', f.path ? `path has "${f.path}"` : 'any path', '→', f.status || 'delay only', f.delayMs ? `+${f.delayMs} ms` : '', f.rate ? `${Math.round(f.rate * 100)}% chance` : '', f.times == null ? 'every call' : `${f.times} left`].filter(Boolean).join(' ');
+$('#fAdd').onclick = async () => {
+  const status = +$('#fStatus').value, delayMs = +$('#fDelay').value || 0, mode = $('#fMode').value, pct = Math.min(100, Math.max(1, +$('#fRate').value || 100));
+  if (!status && !delayMs) { $('#fMsg').textContent = 'Pick a status or a delay.'; return; } $('#fMsg').textContent = '';
+  await api('POST', 'fault', { status, delayMs, method: $('#fMethod').value || undefined, path: $('#fPath').value.trim() || undefined, times: mode === 'always' ? null : +mode, rate: pct < 100 ? pct / 100 : undefined }); poll();
+};
+$('#faultList').onclick = async (e) => { const i = e.target.dataset.rmf; if (i != null) { await api('DELETE', 'fault?i=' + i); poll(); } };
+$('#ttlSet').onclick = async () => { await api('POST', 'tokens', { ttl: +$('#ttl').value || 0 }); poll(); };
+$('#revoke').onclick = async () => { await api('POST', 'tokens', { revoke: true }); poll(); };
+$('#lat').oninput = (e) => ($('#latv').textContent = e.target.value + ' ms');
+$('#lat').onchange = async (e) => { await api('POST', 'latency', { ms: +e.target.value }); poll(); };
+$('#lq').oninput = (e) => { lf.q = e.target.value.toLowerCase(); last.log = ''; render(); };
+$('#lm').onchange = (e) => { lf.m = e.target.value; last.log = ''; render(); };
+$('#ls').onchange = (e) => { lf.s = e.target.value; last.log = ''; render(); };
+$('#lpause').onclick = () => { paused = !paused; last.log = ''; if (!paused) poll(); else render(); };
+
+let sub = 'auth'; // the page of Configuration that is open
+const showSub = () => document.querySelectorAll('.subpane').forEach((p) => (p.hidden = p.dataset.pane !== sub));
+async function poll() {
+  try {
+    const [st, log, stores] = await Promise.all([api('GET', 'state'), api('GET', 'log'), api('GET', 'stores')]);
+    if (view === 'chg') CH = await api('GET', 'changes');
+    S = st; $('#ver').textContent = st.version ? 'Stuntman v' + st.version : ''; if (!paused) LOG = log; D = stores; document.body.classList.toggle('fx', st.fx !== false); // the effects setting of the dashboard
+    $('#target').textContent = st.target;
+    $('#conn').innerHTML = '<span class="dot on"></span>online'; $('#conn').className = 'badge rounded-pill bg-success-subtle text-success-emphasis';
+    if (view.startsWith('ent:') && !S.counts[view.slice(4)]) view = 'dash'; // the config changed under us
+    render();
+  } catch {
+    $('#conn').innerHTML = '<span class="dot off"></span>offline'; $('#conn').className = 'badge rounded-pill bg-danger-subtle text-danger-emphasis';
+  }
+}
+show(); poll(); setInterval(poll, 1000);
+</script>
+</body>
+</html>

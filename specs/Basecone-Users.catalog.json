@@ -1,0 +1,36 @@
+{
+  "title": "Basecone Users API",
+  "basePath": "",
+  "sourceNote": "Written by hand from https://developers.basecone.com/ApiReference/Users and its sub-pages (OfficeUsers, CreateUser, UserDetails, GetAccessedCompanies, Grant/RevokeAccessToCompany, UpdateUserSettings, UpdateIban, SetAddisonUserCredentials, SetExternalProviderId, Collections, Authentication).",
+  "auth": { "type": "bearer", "token": "stuntman-token" },
+  "operations": [
+    { "method": "GET", "path": "/users", "tag": "Users", "summary": "Get office users", "successStatus": 200,
+      "query": [{ "name": "fields", "description": "Optional fields to retrieve, for example settings" }, { "name": "limit" }, { "name": "offset" }, { "name": "sort", "description": "Field name, prefix with - for descending" }],
+      "responseSchema": { "type": "object", "properties": {
+        "users": { "type": "array", "items": { "type": "object", "properties": {
+          "id": { "type": "string", "format": "uuid" }, "userName": { "type": "string" }, "name": { "type": "string" }, "email": { "type": "string" },
+          "roles": { "type": "array", "items": { "type": "string", "enum": ["SuperUser", "Accountant", "SMEAccountant", "AuthorisationAdministrator", "Authoriser", "ClientUser", "RestrictedClientUser"] } },
+          "settings": { "type": "object", "properties": { "canEditBankAccount": { "type": "boolean" }, "canViewAllDocumentsArchive": { "type": "boolean" } } } } } },
+        "total": { "type": "integer" } } } },
+    { "method": "POST", "path": "/users", "tag": "Users", "summary": "Create user", "successStatus": 200,
+      "requestSchema": { "type": "object", "required": ["userName", "name", "email", "roles"], "properties": {
+        "userName": { "type": "string" }, "name": { "type": "string" }, "password": { "type": "string" }, "email": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string" } }, "companies": { "type": "array", "items": { "type": "string", "format": "uuid" } } } } },
+    { "method": "GET", "path": "/users/currentUser", "tag": "Users", "summary": "Current user", "successStatus": 200,
+      "query": [{ "name": "fields" }],
+      "responseSchema": { "type": "object", "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string" }, "username": { "type": "string" }, "email": { "type": "string" }, "phoneNumber": { "type": "string" }, "roles": { "type": "array", "items": { "type": "string" } }, "officeCode": { "type": "string" }, "iban": { "type": "string" }, "employeeId": { "type": "string" }, "creditCard": { "type": "integer" } } } },
+    { "method": "GET", "path": "/users/{id}/companies", "tag": "Users", "summary": "Get user accessed companies", "successStatus": 200,
+      "responseSchema": { "type": "object", "properties": { "companies": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "string", "format": "uuid" }, "name": { "type": "string" }, "code": { "type": "string" } } } }, "total": { "type": "integer" } } } },
+    { "method": "POST", "path": "/users/{id}/companies/grant", "tag": "Users", "summary": "Grant access to companies", "successStatus": 200,
+      "requestSchema": { "type": "object", "required": ["companyIds"], "properties": { "companyIds": { "type": "array", "items": { "type": "string", "format": "uuid" } } } } },
+    { "method": "POST", "path": "/users/{id}/companies/revoke", "tag": "Users", "summary": "Revoke access to companies", "successStatus": 200,
+      "requestSchema": { "type": "object", "required": ["companyIds"], "properties": { "companyIds": { "type": "array", "items": { "type": "string", "format": "uuid" } } } } },
+    { "method": "PUT", "path": "/users/{userId}/settings", "tag": "Users", "summary": "Update user settings", "successStatus": 204,
+      "requestSchema": { "type": "object", "properties": { "canEditBankAccount": { "type": "boolean" }, "canViewAllDocumentsArchive": { "type": "boolean" } } } },
+    { "method": "PUT", "path": "/users/iban", "tag": "Users", "summary": "Update user IBAN", "successStatus": 204, "query": [{ "name": "iban", "required": true, "type": "string" }] },
+    { "method": "POST", "path": "/users/{userId}/accountingsystems/{accountingSystemId}/addison", "tag": "Users", "summary": "Set Addison user credentials", "successStatus": 200,
+      "requestSchema": { "type": "object", "properties": { "secret": { "type": "string" }, "username": { "type": "string" }, "password": { "type": "string" } } } },
+    { "method": "POST", "path": "/users/{userId}/externalprovider", "tag": "Users", "summary": "Set external provider identifier", "successStatus": 200,
+      "requestSchema": { "type": "object", "required": ["providerKey", "externalId"], "properties": { "providerKey": { "type": "string" }, "externalId": { "type": "string" } } } }
+  ]
+}

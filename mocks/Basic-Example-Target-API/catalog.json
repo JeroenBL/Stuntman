@@ -1,0 +1,594 @@
+{
+  "title": "Example Target API",
+  "basePath": "",
+  "auth": {
+    "type": "oauth2",
+    "tokenPath": "/api/oauth/token",
+    "clientId": "stuntman",
+    "clientSecret": "stuntman-secret"
+  },
+  "notes": [
+    "no security scheme in the spec: OAuth2 assumed from /api/oauth/token"
+  ],
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/api/oauth/token",
+      "tag": "OAuth",
+      "summary": "Retrieve an access token using a clientId and clientSecret",
+      "query": [],
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "description": "The ClientId to authenticate to the example API.",
+            "nullable": true,
+            "example": "example-client-id"
+          },
+          "client_secret": {
+            "type": "string",
+            "description": "The ClientSecret to authenticate to the example API.",
+            "nullable": true,
+            "example": "example-client-secret"
+          }
+        },
+        "additionalProperties": false
+      },
+      "responseSchema": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "nullable": true
+          },
+          "token_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "expires_in": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/users",
+      "tag": "Users",
+      "summary": "Retrieve all users",
+      "query": [],
+      "responseSchema": {
+        "type": "array",
+        "items": {
+          "required": [
+            "Active",
+            "Email",
+            "EmployeeId",
+            "FirstName",
+            "LastName"
+          ],
+          "type": "object",
+          "properties": {
+            "Id": {
+              "type": "integer",
+              "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+              "format": "int32",
+              "readOnly": true
+            },
+            "EmployeeId": {
+              "minLength": 1,
+              "type": "string",
+              "description": "The EmployeeId or ExternalId of the user.",
+              "example": "100000"
+            },
+            "FirstName": {
+              "minLength": 1,
+              "type": "string",
+              "description": "The firstName of the user.",
+              "example": "John"
+            },
+            "LastName": {
+              "minLength": 1,
+              "type": "string",
+              "description": "The lastName of the user.",
+              "example": "Doe"
+            },
+            "Email": {
+              "minLength": 1,
+              "type": "string",
+              "description": "The email address of the user.",
+              "example": "J.Doe@enyoi"
+            },
+            "Active": {
+              "type": "boolean",
+              "description": "Defines if the user is active or not. We will update this value when a user is enabled or disabled.\r\n\r\n<h3>Remarks</h3>\r\nDefines if the user is active or not. We will update this value when a user is enabled or disabled. \r\nWhen we initially create a user, we prefer to create that user in a `disabled state`. On the day the contract takes effect the user account will be enabled.\r\n</br>"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The user schema contains all the parameters we expect to be present in an application.\r\n\r\n\r\nYour application / user schema might have different names for parameters, or far more parameters than enlisted in this schema.\r\nFor example: A 'PhoneNumber' for two-factor authentication or a more complex multi-layered schema.\r\n</br>\r\n\r\nThis schema contains the bare minimum we need in order to build a solid connector.\r\n</br>"
+        }
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/users",
+      "tag": "Users",
+      "summary": "Create a new user",
+      "query": [],
+      "requestSchema": {
+        "required": [
+          "Active",
+          "Email",
+          "EmployeeId",
+          "FirstName",
+          "LastName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+            "format": "int32",
+            "readOnly": true
+          },
+          "EmployeeId": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The EmployeeId or ExternalId of the user.",
+            "example": "100000"
+          },
+          "FirstName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The firstName of the user.",
+            "example": "John"
+          },
+          "LastName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The lastName of the user.",
+            "example": "Doe"
+          },
+          "Email": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The email address of the user.",
+            "example": "J.Doe@enyoi"
+          },
+          "Active": {
+            "type": "boolean",
+            "description": "Defines if the user is active or not. We will update this value when a user is enabled or disabled.\r\n\r\n<h3>Remarks</h3>\r\nDefines if the user is active or not. We will update this value when a user is enabled or disabled. \r\nWhen we initially create a user, we prefer to create that user in a `disabled state`. On the day the contract takes effect the user account will be enabled.\r\n</br>"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user schema contains all the parameters we expect to be present in an application.\r\n\r\n\r\nYour application / user schema might have different names for parameters, or far more parameters than enlisted in this schema.\r\nFor example: A 'PhoneNumber' for two-factor authentication or a more complex multi-layered schema.\r\n</br>\r\n\r\nThis schema contains the bare minimum we need in order to build a solid connector.\r\n</br>"
+      },
+      "responseSchema": {
+        "required": [
+          "Active",
+          "Email",
+          "EmployeeId",
+          "FirstName",
+          "LastName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+            "format": "int32",
+            "readOnly": true
+          },
+          "EmployeeId": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The EmployeeId or ExternalId of the user.",
+            "example": "100000"
+          },
+          "FirstName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The firstName of the user.",
+            "example": "John"
+          },
+          "LastName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The lastName of the user.",
+            "example": "Doe"
+          },
+          "Email": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The email address of the user.",
+            "example": "J.Doe@enyoi"
+          },
+          "Active": {
+            "type": "boolean",
+            "description": "Defines if the user is active or not. We will update this value when a user is enabled or disabled.\r\n\r\n<h3>Remarks</h3>\r\nDefines if the user is active or not. We will update this value when a user is enabled or disabled. \r\nWhen we initially create a user, we prefer to create that user in a `disabled state`. On the day the contract takes effect the user account will be enabled.\r\n</br>"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user schema contains all the parameters we expect to be present in an application.\r\n\r\n\r\nYour application / user schema might have different names for parameters, or far more parameters than enlisted in this schema.\r\nFor example: A 'PhoneNumber' for two-factor authentication or a more complex multi-layered schema.\r\n</br>\r\n\r\nThis schema contains the bare minimum we need in order to build a solid connector.\r\n</br>"
+      },
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/employeeid/{employeeid}",
+      "tag": "Users",
+      "summary": "Retrieve a user (by employeeId)",
+      "query": [],
+      "responseSchema": {
+        "required": [
+          "Active",
+          "Email",
+          "EmployeeId",
+          "FirstName",
+          "LastName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+            "format": "int32",
+            "readOnly": true
+          },
+          "EmployeeId": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The EmployeeId or ExternalId of the user.",
+            "example": "100000"
+          },
+          "FirstName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The firstName of the user.",
+            "example": "John"
+          },
+          "LastName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The lastName of the user.",
+            "example": "Doe"
+          },
+          "Email": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The email address of the user.",
+            "example": "J.Doe@enyoi"
+          },
+          "Active": {
+            "type": "boolean",
+            "description": "Defines if the user is active or not. We will update this value when a user is enabled or disabled.\r\n\r\n<h3>Remarks</h3>\r\nDefines if the user is active or not. We will update this value when a user is enabled or disabled. \r\nWhen we initially create a user, we prefer to create that user in a `disabled state`. On the day the contract takes effect the user account will be enabled.\r\n</br>"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user schema contains all the parameters we expect to be present in an application.\r\n\r\n\r\nYour application / user schema might have different names for parameters, or far more parameters than enlisted in this schema.\r\nFor example: A 'PhoneNumber' for two-factor authentication or a more complex multi-layered schema.\r\n</br>\r\n\r\nThis schema contains the bare minimum we need in order to build a solid connector.\r\n</br>"
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/{id}",
+      "tag": "Users",
+      "summary": "Get user (by Id)",
+      "query": [],
+      "responseSchema": {
+        "required": [
+          "Active",
+          "Email",
+          "EmployeeId",
+          "FirstName",
+          "LastName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+            "format": "int32",
+            "readOnly": true
+          },
+          "EmployeeId": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The EmployeeId or ExternalId of the user.",
+            "example": "100000"
+          },
+          "FirstName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The firstName of the user.",
+            "example": "John"
+          },
+          "LastName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The lastName of the user.",
+            "example": "Doe"
+          },
+          "Email": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The email address of the user.",
+            "example": "J.Doe@enyoi"
+          },
+          "Active": {
+            "type": "boolean",
+            "description": "Defines if the user is active or not. We will update this value when a user is enabled or disabled.\r\n\r\n<h3>Remarks</h3>\r\nDefines if the user is active or not. We will update this value when a user is enabled or disabled. \r\nWhen we initially create a user, we prefer to create that user in a `disabled state`. On the day the contract takes effect the user account will be enabled.\r\n</br>"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user schema contains all the parameters we expect to be present in an application.\r\n\r\n\r\nYour application / user schema might have different names for parameters, or far more parameters than enlisted in this schema.\r\nFor example: A 'PhoneNumber' for two-factor authentication or a more complex multi-layered schema.\r\n</br>\r\n\r\nThis schema contains the bare minimum we need in order to build a solid connector.\r\n</br>"
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/users/{id}",
+      "tag": "Users",
+      "summary": "Partially update a user (by Id)",
+      "query": [],
+      "requestSchema": {
+        "type": "object",
+        "properties": {
+          "Operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "OperationType": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "path": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "op": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "from": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "value": {
+                  "nullable": true
+                }
+              },
+              "additionalProperties": false
+            },
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "responseSchema": {
+        "required": [
+          "Active",
+          "Email",
+          "EmployeeId",
+          "FirstName",
+          "LastName"
+        ],
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "integer",
+            "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+            "format": "int32",
+            "readOnly": true
+          },
+          "EmployeeId": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The EmployeeId or ExternalId of the user.",
+            "example": "100000"
+          },
+          "FirstName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The firstName of the user.",
+            "example": "John"
+          },
+          "LastName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The lastName of the user.",
+            "example": "Doe"
+          },
+          "Email": {
+            "minLength": 1,
+            "type": "string",
+            "description": "The email address of the user.",
+            "example": "J.Doe@enyoi"
+          },
+          "Active": {
+            "type": "boolean",
+            "description": "Defines if the user is active or not. We will update this value when a user is enabled or disabled.\r\n\r\n<h3>Remarks</h3>\r\nDefines if the user is active or not. We will update this value when a user is enabled or disabled. \r\nWhen we initially create a user, we prefer to create that user in a `disabled state`. On the day the contract takes effect the user account will be enabled.\r\n</br>"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The user schema contains all the parameters we expect to be present in an application.\r\n\r\n\r\nYour application / user schema might have different names for parameters, or far more parameters than enlisted in this schema.\r\nFor example: A 'PhoneNumber' for two-factor authentication or a more complex multi-layered schema.\r\n</br>\r\n\r\nThis schema contains the bare minimum we need in order to build a solid connector.\r\n</br>"
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/users/{id}",
+      "tag": "Users",
+      "summary": "Delete user (by Id)",
+      "query": [],
+      "successStatus": 204
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "tag": "Roles",
+      "summary": "Get all roles",
+      "query": [],
+      "responseSchema": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "Id": {
+              "type": "integer",
+              "description": "This is the internal / database Id.\r\n\r\n\r\nTypically this value will be set by the application itself.\r\n</br>",
+              "format": "int32",
+              "readOnly": true
+            },
+            "DisplayName": {
+              "type": "string",
+              "description": "The DisplayName of the role",
+              "nullable": true,
+              "example": "Admin"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The roles that are available in the target system. Like; 'HelpDesk' or 'Admin'."
+        }
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/authorizations",
+      "tag": "Authorizations",
+      "summary": "Get all authorizations for all users",
+      "query": [],
+      "responseSchema": {
+        "type": "array",
+        "items": {
+          "required": [
+            "RoleId",
+            "UserId"
+          ],
+          "type": "object",
+          "properties": {
+            "RoleId": {
+              "type": "integer",
+              "description": "The Id of the role that will be assigned.",
+              "format": "int32",
+              "example": 1
+            },
+            "UserId": {
+              "type": "integer",
+              "description": "The Id of the user who will be assigned to this authorization.",
+              "format": "int32",
+              "example": 1
+            }
+          },
+          "additionalProperties": false,
+          "description": "A user can have multiple authorizations. Each authorization will only have one role like; Admin or Helpdesk.\r\n\r\n\r\nA user will be assigned (granted) to an authorization.\r\n</br>"
+        }
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/authorizations",
+      "tag": "Authorizations",
+      "summary": "Add a new authorization for a user",
+      "query": [],
+      "requestSchema": {
+        "required": [
+          "RoleId",
+          "UserId"
+        ],
+        "type": "object",
+        "properties": {
+          "RoleId": {
+            "type": "integer",
+            "description": "The Id of the role that will be assigned.",
+            "format": "int32",
+            "example": 1
+          },
+          "UserId": {
+            "type": "integer",
+            "description": "The Id of the user who will be assigned to this authorization.",
+            "format": "int32",
+            "example": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "A user can have multiple authorizations. Each authorization will only have one role like; Admin or Helpdesk.\r\n\r\n\r\nA user will be assigned (granted) to an authorization.\r\n</br>"
+      },
+      "responseSchema": {
+        "required": [
+          "RoleId",
+          "UserId"
+        ],
+        "type": "object",
+        "properties": {
+          "RoleId": {
+            "type": "integer",
+            "description": "The Id of the role that will be assigned.",
+            "format": "int32",
+            "example": 1
+          },
+          "UserId": {
+            "type": "integer",
+            "description": "The Id of the user who will be assigned to this authorization.",
+            "format": "int32",
+            "example": 1
+          }
+        },
+        "additionalProperties": false,
+        "description": "A user can have multiple authorizations. Each authorization will only have one role like; Admin or Helpdesk.\r\n\r\n\r\nA user will be assigned (granted) to an authorization.\r\n</br>"
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/authorizations/user/{userId}",
+      "tag": "Authorizations",
+      "summary": "Get all authorizations for a specific user",
+      "query": [],
+      "responseSchema": {
+        "type": "array",
+        "items": {
+          "required": [
+            "RoleId",
+            "UserId"
+          ],
+          "type": "object",
+          "properties": {
+            "RoleId": {
+              "type": "integer",
+              "description": "The Id of the role that will be assigned.",
+              "format": "int32",
+              "example": 1
+            },
+            "UserId": {
+              "type": "integer",
+              "description": "The Id of the user who will be assigned to this authorization.",
+              "format": "int32",
+              "example": 1
+            }
+          },
+          "additionalProperties": false,
+          "description": "A user can have multiple authorizations. Each authorization will only have one role like; Admin or Helpdesk.\r\n\r\n\r\nA user will be assigned (granted) to an authorization.\r\n</br>"
+        }
+      },
+      "successStatus": 200
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/authorizations/{id}",
+      "tag": "Authorizations",
+      "summary": "Delete authorization (by Id)",
+      "query": [],
+      "successStatus": 204
+    }
+  ]
+}
