@@ -1,113 +1,57 @@
+<p align="center"><img src="logo.png" alt="Stuntman" width=""></p>
+
 # Stuntman
 
-![logo](https://raw.githubusercontent.com/JeroenBL/Stuntman/main/assets/logo.png)
+Mock an API offline from its spec, with realistic fake data, so a connector or any other client can be tested without the real system.
 
-> Because every app needs one
+Stuntman reads an OpenAPI or Swagger spec (JSON or YAML, a file or a URL), or a `catalog.json` that Claude made from a PDF or Word document. It builds a stateful mock server for it: records can be created, changed and deleted, and the changes stay until you reset. Everything is in this folder. Needs Node 18 or newer; the one dependency (js-yaml) is included.
 
-Stuntman is a blazor web application that you can use to create, well, stuntman.
+## Start
 
-Stuntman can be used as an HR source in HelloID as the dataset includes; _persons, contracts and departments_. The complete dataset is generated dynamically.
+```
+node stuntman.js dash                       # the dashboard at http://localhost:5099
+node stuntman.js up <spec file or URL>      # build and start one mock straight away
+node stuntman.js up spec.json --port 5200 --name my-api --rows 50
+```
 
-## Table of contents
+`up` prints the URL and the credentials. Two example mocks (Source on port 5101, Target on 5102) come with the tool.
 
-- [Stuntman](#stuntman)
-  - [Table of contents](#table-of-contents)
-  - [What's in repo ?](#whats-in-repo-)
-  - [Used nuget packages](#used-nuget-packages)
-  - [Installation](#installation)
-    - [Prerequisites](#prerequisites)
-    - [Install the web application](#install-the-web-application)
-  - [How to use](#how-to-use)
-    - [UI](#ui)
-    - [Database](#database)
-    - [Create new data](#create-new-data)
-    - [API](#api)
+## Use it as a Claude skill
 
-## What's in repo ?
+In Claude Code, type `/stuntman <spec> <port>`, for example `/stuntman C:\specs\api.yaml 5200`, or just ask: "mock this API from this spec". The spec can be a file, a URL, or a PDF or Word document. Claude builds the mock, starts it and gives you the URL and credentials. For a PDF or Word document Claude first reads it and writes the `catalog.json` itself. Then open the dashboard (`node stuntman.js dash`) to pick endpoints, change data and see the calls. For a connector-scout contract use the connector-dojo skill instead.
 
-- Stuntman blazor web application
-  - API to manage stuntman, contracts and departments
+## The dashboard (port 5099)
 
-## Used nuget packages
+- One card per mock: start, stop, open its UI, connect details, edit, reset, duplicate, export, delete.
+- Start all / Stop all, search and filters, an Activity drawer with the live log and fault injection.
+- New mock from a file, a URL or an import. Edit a mock's endpoints, data and JSON; update it from the spec URL again.
+- Mocks run as background processes, so they keep running when you close the dashboard.
+- Settings: dashboard port, host name used in URLs, and the effects.
 
-- EntityFrameworkCore.Sqlite
-- EntityFrameworkCore.Tools
-- Bogus
-- FluentValidation
-- MudBlazor
-- SwashBuckle.AspNetCore.Swagger
-- SwashBuckle.AspNetCore.SwaggerGen
-- SwashBuckle.AspNetCore.SwaggerUI
+## The mock UI (`/_stuntman` on the mock's port)
 
-## Installation
+A menu on the left:
 
-### Prerequisites
+- **Overview:** numbers, calls over the last 5 minutes, response codes, busiest endpoints, what is switched on.
+- **Data:** one page per resource (search, create, edit, nested records, duplicate, delete) and **Changes** (what differs from the seeded data).
+- **API:** **Endpoints** (declared query parameters, coverage, expected calls per endpoint), **Requests** (live log with filters, copy as curl or PowerShell, replay) and **Try it**.
+- **Configuration:** **Authentication** (credentials, token lifetime, revoke tokens), **Errors & delay** (failures on the next call or by chance, latency) and **Limits** (strict query parameters, rate limit, paging per resource).
 
-- [ ] .NET 6 is required to use the stuntman web application.
+## Query parameters
 
-### Install the web application
+On lists: `field=value`, `field__contains|startswith|endswith|gt|gte|lt|lte|ne`, `filter=a eq "x" and b co "y"` (SCIM operators), `filter[field][_eq]`, `sort=-name`, `q`, `fields`, `limit/offset`, `page/pageSize`, `startIndex/count`. Strict mode answers 400 for anything unknown.
 
-To install the web application:
+## Files
 
-1. Download the latest release from: https://github.com/JeroenBL/Stuntman/releases
-2. Unzip the contents of the zip file to a location of your choice.
-3. Open a PowerShell or command prompt.
-4. Change directory to the folder where the contents of the zip files are located.
-5. On the console, type `dotnet ./stuntman.web.dll`
-6. Browse to one of the URL's displayed in the console window.
+| File | What |
+|---|---|
+| `stuntman.js` | the command line and the dashboard server |
+| `server.js` | the mock server |
+| `dash.html`, `ui/` | the dashboard and the mock UI |
+| `person.js`, `data/` | European fake person data |
+| `mocks/<name>/` | one folder per mock: `endpoints.json`, `catalog.json`, `mock.log` |
+| `settings.json` | dashboard port, host, effects |
+| `VERSION` | the version shown in both UIs |
+| `test/test.js` | self-check: `node test/test.js` |
 
-> Tip <br>
-> You can also specify the URL by adding the `--urls` switch. `dotnet ./stuntman.web.dll --urls "http://localhost:5004"`
-
-## How to use
-
-### UI
-
-![ui](https://raw.githubusercontent.com/JeroenBL/Stuntman/main/assets/3-ui.png)
-
-### Database
-
-By default, an empty database `stuntman.db` will be included that is located in the root folder of the web application. You can move the database to a location of your liking. You will have to update the application settings to the new location. The
-
-To view or update the database location:
-
-1. Go to `Settings -> Application settings`.
-2. Click on the `Edit` button to edit the application settings.
-
-### Create new data
-
-All data is generated dynamically. You will need to specify the amount of stuntman you wish to create. Based on the stuntman data set, the application will generate contract and departmental information.
-Each stuntman will have at least __1__ contract with a maximum of __3__ contracts.
-
-You can specify the maximum amount of contracts to create in the application settings. See `Settings -> Application settings -> MaxContracts`.
-
-To generate new data:
-
-1. Go to `Settings -> Manage database`.
-2. Fill in the _amount_ of stuntman you wish to create.
-3. Select a _locale_.
-4. Click `Fill database` to generate the data.
-
-![newdata](https://raw.githubusercontent.com/JeroenBL/Stuntman/main/assets/1-add-data.png)
-
-### API
-
-The following API endpoints are available:
-
-| Method | Resource | Endpoint | Description |
-| --- | --- | --- | --- |
-| GET | /Stuntman | `/api/Stuntman` | Get all stuntmen |
-| GET | /Stuntman | `/api/Stuntman/{id}` | Get a specific stuntman by ID |
-| PATCH | /Stuntman | `/api/Stuntman/{id}` | Update a specific stuntman by ID |
-| POST | /Stuntman | `/api/Stuntman` | Create a new stuntman |
-| DELETE | /Stuntman | `/api/Stuntman/{id}` | Delete a specific stuntman by ID |
-| GET | /Departments | `/api/Department` | Get all departments |
-| GET | /Departments | `/api/Department/{id}` | Get a specific department by ID |
-| PATCH | /Departments | `/api/Department/{id}` | Update a specific department by ID |
-| POST | /Departments | `/api/Department` | Create a new department |
-| DELETE | /Departments | `/api/Department/{id}` | Delete a specific department by ID |
-| GET | /Contracts | `/api/Contract` | Get all contracts |
-| GET | /Contracts | `/api/Contract/{id}` | Get a specific contract by ID |
-| PATCH | /Contracts | `/api/Contract/{id}` | Update a specific contract by ID |
-| POST | /Contracts | `/api/Contract` | Create a new contract |
-| DELETE | /Contracts | `/api/Contract/{id}` | Delete a specific contract by ID |
+See `SKILL.md` for how Claude uses the tool, and `CHANGELOG.md` for what changed.

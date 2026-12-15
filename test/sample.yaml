@@ -1,0 +1,47 @@
+openapi: 3.0.3
+info: { title: Demo HR, version: "1" }
+servers: [{ url: "https://api.example.com/v2" }]
+components:
+  securitySchemes:
+    oa: { type: oauth2, flows: { clientCredentials: { tokenUrl: /v2/oauth/token, scopes: {} } } }
+  schemas:
+    User:
+      type: object
+      required: [userName]
+      properties:
+        id: { type: integer }
+        userName: { type: string }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        active: { type: boolean }
+        created: { type: string, format: date-time }
+    UserList:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/User" } }
+        total: { type: integer }
+    Role: { type: object, properties: { id: { type: integer }, name: { type: string } } }
+security: [{ oa: [] }]
+paths:
+  /users:
+    get:
+      tags: [Users]
+      parameters: [{ name: limit, in: query, schema: { default: 50 } }, { name: offset, in: query }]
+      responses: { "200": { content: { application/json: { schema: { $ref: "#/components/schemas/UserList" } } } } }
+    post:
+      tags: [Users]
+      requestBody: { content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } }
+      responses: { "201": { content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } } }
+  /users/{userId}:
+    get:
+      tags: [Users]
+      responses: { "200": { content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } } }
+    patch:
+      tags: [Users]
+      responses: { "200": { content: { application/json: { schema: { $ref: "#/components/schemas/User" } } } } }
+    delete: { tags: [Users], responses: { "204": { description: gone } } }
+  /users/{userId}/enable: { post: { tags: [Users], responses: { "200": { description: ok } } } }
+  /roles:
+    get:
+      tags: [Roles]
+      responses: { "200": { content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Role" } } } } } }

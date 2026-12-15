@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuntman</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --bg: #110e1b; --card: #1b1630; --line: #2f2650; --fg: #ece8f5; --mut: #a49cb8; --acc: #6a3df0; --ok: #63d28b; --bad: #ff8a80; }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font: 14px system-ui, sans-serif; margin: 0; }
+  main { max-width: 74rem; margin: 0 auto; padding: 1.2rem; }
+  header { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  h1 { font-size: 1.3rem; margin: 0; } .mut { color: var(--mut); font-size: .82rem; } code, .mono { font: .8rem ui-monospace, Consolas, monospace; }
+  input[type=text], input[type=number] { background: #150f24; color: inherit; border: 1px solid #3d3262; border-radius: .35rem; padding: .35rem .5rem; }
+  button { background: #2a2145; color: inherit; border: 1px solid #3d3262; border-radius: .35rem; padding: .35rem .75rem; cursor: pointer; font: inherit; }
+  button:hover:not(:disabled) { filter: brightness(1.2); } button:disabled { opacity: .45; cursor: default; }
+  button.go { background: var(--acc); border-color: var(--acc); font-weight: 600; } button.stop { background: #5a2323; border-color: #7a3030; }
+  a.btn { background: #2a2145; border: 1px solid #3d3262; border-radius: .35rem; padding: .35rem .75rem; color: inherit; text-decoration: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; } .chip { background: #271e46; border: 1px solid #4a3a7a; border-radius: 99px; padding: .05rem .55rem; font-size: .75rem; color: #e3d9ff; }
+  .row { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; } .grow { flex: 1; min-width: 0; } .path { color: var(--mut); font-size: .72rem; }
+  .err { color: var(--bad); font-size: .82rem; }
+  /* new-mock view */
+  .bar { position: sticky; top: 0; background: var(--bg); padding: .6rem 0; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border-bottom: 1px solid var(--line); z-index: 1; }
+  .grp { margin: 1rem 0 .3rem; display: flex; gap: .6rem; align-items: center; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+  .grp button { font-size: .7rem; padding: .1rem .4rem; text-transform: none; letter-spacing: 0; }
+  label.op { display: flex; gap: .6rem; align-items: baseline; padding: .22rem .4rem; border-radius: .3rem; cursor: pointer; } label.op:hover { background: #241c3c; }
+  label.op.off { opacity: .45; cursor: not-allowed; }
+  .m { font: 700 .7rem ui-monospace, Consolas, monospace; width: 3.6rem; text-align: center; border-radius: .25rem; padding: .08rem 0; flex: none; }
+  .GET { background: #12391f; color: var(--ok); } .POST { background: #12315a; color: #6fb0ff; } .PUT, .PATCH { background: #4a3510; color: #f0b44c; } .DELETE { background: #4a1a1a; color: var(--bad); }
+  .tabs { display: flex; gap: .3rem; margin-bottom: .8rem; border-bottom: 1px solid var(--line); } .tabs button { border-bottom: 0; border-radius: .4rem .4rem 0 0; } .tabs button.on { background: var(--acc); border-color: var(--acc); }
+  .form { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: flex-end; } .fld { display: flex; flex-direction: column; gap: .2rem; } select { background: #150f24; color: inherit; border: 1px solid #3d3262; border-radius: .35rem; padding: .35rem .5rem; }
+  .scroll { overflow: auto; max-height: 62vh; border: 1px solid var(--line); border-radius: .4rem; } table.dgrid { border-collapse: collapse; width: 100%; } .dgrid th { position: sticky; top: 0; background: var(--card); text-align: left; padding: .35rem .5rem; font-size: .72rem; color: var(--mut); white-space: nowrap; }
+  .dgrid td { padding: .15rem .25rem; border-top: 1px solid var(--line); } .dgrid td input[type=text], .dgrid td input[type=number] { width: 100%; min-width: 7rem; }
+  #ejson { width: 100%; height: 66vh; background: #150f24; color: inherit; border: 1px solid #3d3262; border-radius: .4rem; padding: .7rem; font: .8rem/1.45 ui-monospace, Consolas, monospace; white-space: pre; tab-size: 2; }
+  dialog { background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: .6rem; padding: 1.1rem 1.3rem; width: min(26rem, 92vw); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+  dialog::backdrop { background: rgba(8, 5, 16, .72); }
+  dialog h2 { font-size: 1.05rem; margin: 0 0 .5rem; } dialog p { margin: 0 0 1rem; color: var(--mut); line-height: 1.45; word-break: break-word; }
+  /* ---- home: hero, effects, fixed-size cards ---- */
+  @property --a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bg i { position: absolute; border-radius: 50%; filter: blur(100px); }
+  .bg i { width: 30rem; height: 30rem; left: 38%; bottom: -14rem; background: #6a3df0; opacity: .25; }
+  .bg::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px); background-size: 24px 24px; -webkit-mask-image: radial-gradient(ellipse at 50% 15%, #000 15%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 15%, #000 15%, transparent 70%); }
+  .fx .bg i { animation: drift 40s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(6rem, 4rem) scale(1.15); } }
+  .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.6rem 0 0; }
+  .logo-wrap { position: relative; width: 6.6rem; height: 6.6rem; display: grid; place-items: center; margin-bottom: .6rem; }
+  .logo-wrap::before { content: ""; position: absolute; inset: -1.2rem; border-radius: 50%; background: radial-gradient(circle, rgba(122, 77, 255, .55), transparent 66%); }
+  .logo-wrap .ring { position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from var(--a), #6a3df0, #e8b030, #6a3df0); -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%); mask: radial-gradient(circle, transparent 62%, #000 64%); }
+  .fx .logo-wrap::before { animation: pulse 3.6s ease-in-out infinite; } .fx .logo-wrap .ring { animation: spin 6s linear infinite; }
+  @keyframes pulse { 50% { opacity: .55; transform: scale(.92); } } @keyframes spin { to { --a: 360deg; } }
+  .hero-logo { width: 5.8rem; height: 5.8rem; border-radius: 50%; position: relative; z-index: 1; }
+  .title { font-size: 2.4rem; font-weight: 800; letter-spacing: -.02em; margin: 0; line-height: 1.1; color: transparent; background: linear-gradient(100deg, #fff 0%, #c9b6ff 28%, #e8b030 50%, #c9b6ff 72%, #fff 100%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; }
+  .fx .title { animation: shimmer 8s linear infinite; } @keyframes shimmer { to { background-position: -250% 0; } }
+  .tag { color: var(--mut); letter-spacing: .3em; text-transform: uppercase; font-size: .7rem; margin: .45rem 0 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; margin: 1.3rem auto 1.4rem; max-width: 64rem; }
+  input[type=search] { background: #150f24; color: inherit; border: 1px solid #3d3262; border-radius: 99px; padding: .38rem .9rem; width: 14rem; font: inherit; }
+  .seg { display: inline-flex; border: 1px solid #3d3262; border-radius: 99px; overflow: hidden; } .seg button { border: 0; border-radius: 0; background: transparent; padding: .38rem .8rem; } .seg button.on { background: var(--acc); }
+  .toolbar > button { border-radius: 99px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, 21.5rem); justify-content: center; gap: 1.1rem; }
+  .card { position: relative; width: 21.5rem; height: 18.8rem; padding: .85rem 1rem; display: flex; flex-direction: column; gap: .42rem; overflow: hidden; background: rgba(27, 22, 48, .74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: .85rem;  }
+  .card.run { border-color: transparent; background: linear-gradient(rgba(27, 22, 48, .94), rgba(27, 22, 48, .94)) padding-box, conic-gradient(from var(--a), #63d28b, #6a3df0, #e8b030, #63d28b) border-box; }
+  .fx .card { animation: rise .55s ease backwards; animation-delay: calc(var(--i, 0) * 70ms); } .fx .card.run { animation: rise .55s ease backwards calc(var(--i, 0) * 70ms), spin 8s linear infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+  .card button, .card a.btn { padding: .28rem .55rem; font-size: .84rem; }
+  .card h2 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: .5rem; height: 1.5rem; flex: none; }
+  .card .st { font-size: .72rem; color: var(--mut); text-transform: uppercase; letter-spacing: .08em; flex: none; } .run .st { color: var(--ok); }
+  .dot { width: .6rem; height: .6rem; border-radius: 50%; background: #55607a; flex: none; } .run .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); } .dot.warn { background: #f0b44c; box-shadow: 0 0 8px #f0b44c; } .dot.bad { background: var(--bad); }
+  .fx .run .dot { animation: blink 2s infinite; } @keyframes blink { 50% { opacity: .4; } }
+  .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .card .chips { flex-wrap: nowrap; gap: .3rem; height: 1.45rem; flex: none; } .card .chip { white-space: nowrap; flex: none; font-size: .7rem; padding: .05rem .45rem; } .chip.warn { background: #4a3510; border-color: #7a5a20; color: #f0c870; }
+  .stats, .last { height: 1.15rem; flex: none; color: var(--mut); font-size: .8rem; } .last { font: .74rem ui-monospace, Consolas, monospace; } .last b { color: var(--fg); }
+  .card .row { flex-wrap: nowrap; min-height: 1.9rem; flex: none; } .card .foot { margin-top: auto; min-height: 1.4rem; font-size: .72rem; color: var(--mut); }
+  .card .tools button { flex: none; }
+  .sw { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; } .sw input { display: none; }
+  .sw span { width: 1.7rem; height: .95rem; border-radius: 99px; background: #3d3262; position: relative; transition: background .2s; } .sw span::after { content: ""; position: absolute; top: .12rem; left: .14rem; width: .7rem; height: .7rem; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .sw input:checked + span { background: var(--acc); } .sw input:checked + span::after { transform: translateX(.72rem); }
+  .new { border-style: dashed; align-items: center; justify-content: center; cursor: pointer; color: var(--mut); font-size: 1rem; } .new:hover { color: var(--fg); border-color: var(--acc); }
+  .new .plus { font-size: 2.4rem; line-height: 1; color: var(--acc); }
+  .status { text-align: center; color: var(--mut); font-size: .78rem; margin: 1.8rem 0 .4rem; }
+  .status .warn { color: #f0c870; }
+  .menu { position: fixed; z-index: 70; background: var(--card); border: 1px solid var(--line); border-radius: .55rem; padding: .25rem; min-width: 11rem; box-shadow: 0 14px 40px rgba(0, 0, 0, .55); }
+  .menu button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: .4rem .7rem; } .menu button:hover:not(:disabled) { background: #2a2145; filter: none; } .menu .danger { color: var(--bad); }
+  .scrim { position: fixed; inset: 0; z-index: 55; background: rgba(8, 5, 16, .6); display: none; } .scrim.open { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(36rem, 100%); z-index: 60; background: var(--card); border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .25s; display: flex; flex-direction: column; padding: 1rem 1.1rem; gap: .7rem; } .drawer.open { transform: none; }
+  .logbox { flex: 1; overflow: auto; border: 1px solid var(--line); border-radius: .5rem; } .logbox table { width: 100%; border-collapse: collapse; font: .76rem ui-monospace, Consolas, monospace; } .logbox td { padding: .22rem .5rem; border-top: 1px solid var(--line); white-space: nowrap; }
+  .st2 { font-weight: 700; } .s2 { color: var(--ok); } .s4, .s5 { color: var(--bad); } .flt { color: #f0c870; }
+  .md { max-height: 70vh; overflow-y: auto; font-size: .88rem; line-height: 1.5; } .md h1 { font-size: 1.15rem; margin: .2rem 0 .5rem; } .md h2 { font-size: 1rem; margin: 1.1rem 0 .4rem; color: #c9b6ff; } .md p { margin: 0 0 .6rem; color: var(--fg); } .md ul { margin: 0 0 .7rem; padding-left: 1.2rem; } .md code { background: #271e46; padding: .05rem .3rem; border-radius: .3rem; font-size: .82em; } .md pre { background: #120d20; border: 1px solid var(--line); padding: .6rem .8rem; border-radius: .5rem; overflow-x: auto; } .md pre code { background: none; padding: 0; } .md table { border-collapse: collapse; margin-bottom: .7rem; } .md td, .md th { border: 1px solid var(--line); padding: .25rem .5rem; text-align: left; }
+  dialog.wide { width: min(40rem, 94vw); } .kv { display: grid; grid-template-columns: 8rem 1fr auto; gap: .35rem .6rem; align-items: center; margin-bottom: .8rem; } pre.code { background: #150f24; border: 1px solid var(--line); border-radius: .4rem; padding: .6rem; overflow: auto; font: .78rem ui-monospace, Consolas, monospace; margin: 0 0 .6rem; white-space: pre-wrap; word-break: break-all; }
+  .set { display: grid; gap: .9rem; margin: .9rem 0; } .set label { display: grid; gap: .3rem; color: var(--fg); } .set label.sw { display: flex; } .set .mut { font-size: .78rem; }
+  #sdlg { width: min(30rem, 94vw); }
+  .toast { position: fixed; bottom: 1.3rem; left: 50%; transform: translateX(-50%); z-index: 100; background: #2a2145; border: 1px solid #3d3262; padding: .55rem 1rem; border-radius: .55rem; max-width: 92vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); } .toast.bad { border-color: #7a3030; color: #ffb3ad; }
+  .banner { background: #271e46; border: 1px solid #4a3a7a; border-radius: .5rem; padding: .5rem .8rem; margin: .6rem 0; font-size: .85rem; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<dialog id="hdlg" class="wide help"><div class="row"><h2 class="grow" id="hTitle">Help</h2><button id="hTab"></button><button id="hNo">Close</button></div><div class="md" id="hBody"></div></dialog>
+<dialog id="sdlg"><h2>Settings</h2>
+  <div class="set">
+    <label>Dashboard port<input type="number" id="sPort" min="1024" max="65535"><span class="mut">The dashboard moves to the new port when you save. The mocks keep running.</span></label>
+    <label>Address in links<input type="text" id="sHost" placeholder="localhost"><span class="mut">Shown in the URLs on the cards and in Connect. Use a machine name or IP so others can reach the mocks.</span></label>
+    <label class="sw"><input type="checkbox" id="sFx"><span></span>Effects (animations)</label>
+  </div>
+  <div class="row"><span class="grow err" id="sErr"></span><button id="sNo">Cancel</button><button class="go" id="sYes">Save</button></div></dialog>
+<dialog id="dlg"><h2 id="dtitle"></h2><p id="dmsg"></p><div class="row"><span class="grow"></span><button id="dno">Cancel</button><button id="dyes"></button></div></dialog>
+<div class="bg"><i></i></div>
+<div class="menu" id="menu" hidden></div><div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside><dialog id="cdlg" class="wide"></dialog><div class="toast" id="toast" hidden></div>
+<main>
+  <section id="home">
+    <header class="hero">
+      <div class="logo-wrap"><img class="hero-logo" src="/logo-96.png" alt="Stuntman"></div>
+      <h1 class="title">Stuntman</h1>
+      <p class="tag">API mocks on demand</p>
+    </header>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search mocks…">
+      <div class="seg" id="filters"><button data-f="all" class="on">All</button><button data-f="running">Running</button><button data-f="default">Default</button><button data-f="mine">Mine</button></div>
+      <span class="grow"></span>
+      <button id="startAll">▶ Start all</button><button id="stopAll">■ Stop all</button><button id="import">⇪ Import</button><button id="settingsBtn">⚙ Settings</button><button id="helpBtn">? Help</button>
+      <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section id="editv" hidden>
+    <header><h1 style="display:flex;align-items:center;gap:.6rem"><img src="/logo-96.png" alt="" style="height:2.2rem"><span id="etitle">Edit mock</span></h1><span class="grow"></span><button id="eback">← Back</button><button class="go" id="esave">Save</button></header>
+    <div class="tabs"><button data-t="general">General</button><button data-t="endpoints">Endpoints</button><button data-t="data">Data</button><button data-t="json">JSON</button></div>
+    <div class="err" id="eerr"></div>
+    <div id="ebody"></div>
+    <div class="mut" style="margin-top:.8rem">Saving checks the mock first and keeps the previous version as <code>endpoints.json.bak</code>. A running mock restarts, and its data goes back to the seed rows.</div>
+  </section>
+
+  <section id="newv" hidden>
+    <header><h1 style="display:flex;align-items:center;gap:.6rem"><img src="/logo-96.png" alt="" style="height:2.2rem">New mock from a spec</h1><span class="grow"></span><button id="back">← Back</button></header>
+    <div class="row" style="margin-bottom:.6rem">
+      <input type="text" id="spec" class="grow" placeholder="Path or URL of an API spec (OpenAPI or Swagger, .json or .yaml)">
+      <button id="browse">Browse…</button><input type="file" id="file" accept=".json,.yaml,.yml,.pdf,.doc,.docx" hidden>
+      <button class="go" id="load">Load</button>
+    </div>
+    <div class="err" id="loadErr"></div>
+    <div id="picker" hidden>
+      <div class="mut" id="meta"></div>
+      <div class="bar">
+        <input type="text" id="q" placeholder="Filter (path, method, summary)" size="26">
+        <button id="all">All</button><button id="none">None</button><span class="mut" id="count"></span><span class="grow"></span>
+        <label class="mut">name <input type="text" id="name" size="14"></label>
+        <label class="mut">port <input type="number" id="port" style="width:5.5rem"></label>
+        <label class="mut"><input type="checkbox" id="autostart" checked> start</label>
+        <button class="go" id="build">Build mock</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const api = async (p, body, method) => {
+  const r = await fetch(p, method ? { method } : body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || r.statusText), { status: r.status }); return j;
+};
+// a styled replacement for confirm(): resolves true on the action button, false on Cancel or Esc
+function ask(title, msg, ok, danger = true) {
+  return new Promise((res) => {
+    const d = $('#dlg'); $('#dtitle').textContent = title; $('#dmsg').textContent = msg;
+    const yes = $('#dyes'); yes.textContent = ok; yes.className = danger ? 'stop' : 'go';
+    const done = (v) => { d.onclose = null; d.close(); res(v); };
+    yes.onclick = () => done(true); $('#dno').onclick = () => done(false); d.onclose = () => res(false);
+    d.showModal(); $('#dno').focus();
+  });
+}
+let mocks = [], busy = false, view = 'home';
+
+// ---------- dashboard ----------
+const S = { filter: 'all', q: '', fx: true }, cards = new Map();
+let meta = {}, toastT;
+document.body.classList.toggle('fx', S.fx);
+function toast(msg, bad) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), bad ? 6000 : 2500); }
+const match = (m) => (S.filter === 'all' || (S.filter === 'running' ? m.running : S.filter === 'default' ? m.protected : !m.protected)) && (!S.q || (m.name + ' ' + (m.target || '')).toLowerCase().includes(S.q));
+async function refresh() {
+  if (busy || view !== 'home') return;
+  const j = await api('/api/mocks'); mocks = j.mocks; meta = j;
+  if (!refresh.fx) { refresh.fx = 1; S.fx = j.fx !== false; document.body.classList.toggle('fx', S.fx);  } // the saved setting
+  if (j.spec && !refresh.once) { refresh.once = 1; openNew(j.spec); return; }
+  refresh.once = 1; render();
+}
+const cardHtml = (m) => m.error ? `<h2><span class="dot bad"></span><span class="ell">${esc(m.name)}</span></h2><div class="err">${esc(m.error)}</div><div class="path ell" title="${esc(m.file)}">${esc(m.file)}</div>` : `
+  <h2><span class="dot ${m.running && !m.responding ? 'warn' : ''}"></span><span class="grow ell" title="${esc(m.target || m.name)}">${esc(m.target || m.name)}</span><span class="st">${m.running ? (m.responding ? 'running' : 'not responding') : 'stopped'}</span></h2>
+  <div class="chips"><span class="chip">${m.endpoints} endpoints</span><span class="chip">${m.resources} resources</span><span class="chip">${esc(m.auth)}</span>${m.clash ? '<span class="chip warn" title="Another mock uses this port">port clash</span>' : ''}</div>
+  <div class="stats ell">${m.running ? `${Object.entries(m.counts || {}).map(([k, v]) => `${esc(k)} ${v}`).join(' · ')} · ${m.calls ?? 0} calls` : 'Not running'}</div>
+  <div class="last ell">${m.last ? `<b>${esc(m.last.method)}</b> ${esc(m.last.path)} → ${m.last.status}` : '&nbsp;'}</div>
+  <div class="row"><label class="mut">port <input type="number" data-port value="${m.port}" ${m.running ? 'disabled' : ''} style="width:4.8rem"></label><span class="grow"></span>
+    ${m.running ? '<button class="stop" data-a="stop">Stop</button>' : '<button class="go" data-a="start">Start</button>'}<button data-a="ui" ${m.running ? '' : 'disabled'}>Open UI</button></div>
+  <div class="row"><code class="grow ell" title="http://${meta.host || 'localhost'}:${m.port}${esc(m.basePath)}">http://${meta.host || 'localhost'}:${m.port}${esc(m.basePath)}</code><button data-a="copy">Copy</button></div>
+  <div class="row tools"><button data-a="activity">Activity</button><button data-a="connect">Connect</button><button data-a="edit">Edit</button><span class="grow"></span><button data-a="menu" title="More">⋯</button></div>
+  <div class="row foot"><label class="sw" title="Start this mock when the dashboard opens"><input type="checkbox" data-as ${m.autostart ? 'checked' : ''}><span></span>autostart</label><span class="grow"></span>${m.protected ? '<span class="chip" title="Ships with Stuntman, cannot be deleted">default</span>' : `<span class="path ell" title="${esc(m.file)}">${esc(m.name)}</span>`}</div>`;
+function render() {
+  const grid = $('#grid'), sorted = [...mocks].sort((a, b) => (b.running - a.running) || a.name.localeCompare(b.name));
+  let nw = $('#newcard');
+  if (!nw) { nw = document.createElement('div'); nw.id = 'newcard'; nw.className = 'card new'; nw.innerHTML = '<div class="plus">+</div>New mock from a spec'; grid.append(nw); }
+  sorted.forEach((m, i) => {
+    let el = cards.get(m.id);
+    if (!el) { el = document.createElement('div'); el.dataset.id = m.id; el.style.setProperty('--i', i); cards.set(m.id, el); }
+    const sig = JSON.stringify(m);
+    if (el._sig !== sig && !(el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { el._sig = sig; el.className = 'card' + (m.running ? ' run' : ''); el.innerHTML = cardHtml(m); }
+    el.hidden = !match(m);
+    if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || nw);
+  });
+  for (const [id, el] of cards) if (!mocks.some((m) => m.id === id)) { el.remove(); cards.delete(id); }
+  if (grid.lastChild !== nw) grid.append(nw);
+  const run = mocks.filter((m) => m.running).length, clash = [...new Set(mocks.filter((m) => m.clash).map((m) => m.port))], dead = mocks.filter((m) => m.running && !m.responding).length;
+  $('#status').innerHTML = `${mocks.length} mocks · ${run} running${meta.version ? ` · v${meta.version}` : ""}${clash.length ? ` · <span class="warn">⚠ port clash on ${clash.join(', ')}</span>` : ''}${dead ? ` · <span class="warn">⚠ ${dead} not responding</span>` : ''}`;
+}
+const act = async (id, a, body = {}, ok) => { busy = true; try { await api(`/api/mocks/${id}/${a}`, body); if (ok) toast(ok); } catch (x) { toast(x.message, true); } busy = false; await refresh(); };
+$('#grid').addEventListener('click', async (e) => {
+  if (e.target.closest('#newcard')) return openNew();
+  const a = e.target.closest('button[data-a]'), card = e.target.closest('.card[data-id]'); if (!a || !card) return;
+  const id = card.dataset.id, m = mocks.find((x) => x.id === id), what = a.dataset.a;
+  if (what === 'start') return act(id, 'start', { port: card.querySelector('[data-port]').value });
+  if (what === 'stop') return act(id, 'stop');
+  if (what === 'ui') return window.open(`http://${meta.host || 'localhost'}:${m.port}/_stuntman`, 'stuntman-' + m.port); // one tab per mock: a second click reuses it
+  if (what === 'copy') { navigator.clipboard.writeText(`http://${meta.host || 'localhost'}:${m.port}${m.basePath}`); return toast('URL copied'); }
+  if (what === 'edit') return openEdit(m);
+  if (what === 'activity') return openActivity(m);
+  if (what === 'connect') return openConnect(m);
+  if (what === 'menu') return showMenu(a, m);
+});
+$('#grid').addEventListener('change', (e) => { const t = e.target, card = t.closest('.card[data-id]'); if (card && t.dataset.as != null) act(card.dataset.id, 'autostart', { on: t.checked }); });
+setInterval(() => refresh().catch(() => {}), 3000);
+
+// toolbar
+$('#search').oninput = (e) => { S.q = e.target.value.toLowerCase(); render(); };
+$('#filters').onclick = (e) => { const f = e.target.dataset.f; if (!f) return; S.filter = f; document.querySelectorAll('#filters button').forEach((b) => b.classList.toggle('on', b === e.target)); render(); };
+const bulk = async (what) => { busy = true; try { const r = await api('/api/' + what, {}); toast(r.failed.length ? r.failed.map((x) => `${x.name}: ${x.error}`).join(' | ') : what === 'startall' ? 'All started' : 'All stopped', !!r.failed.length); } catch (x) { toast(x.message, true); } busy = false; refresh(); };
+$('#startAll').onclick = () => bulk('startall'); $('#stopAll').onclick = () => bulk('stopall');
+$('#import').onclick = () => $('#importFile').click();
+$('#importFile').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try {
+    const body = { data: JSON.parse(await f.text()), name: f.name.replace(/\.stuntman\.json$|\.json$/i, '') };
+    try { await api('/api/import', body); } catch (x) { if (x.status !== 409 || !(await ask('Replace the existing mock?', x.message + '. Importing replaces its endpoints and data.', 'Replace'))) throw x; await api('/api/import', { ...body, overwrite: true }); }
+    toast('Imported ' + body.name); refresh();
+  } catch (x) { toast(x.message, true); }
+};
+
+// settings
+// help: the README and the changelog, rendered from the markdown files
+const md = (t) => { const e = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), inl = (s) => e(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); let o = '', ul = false, code = false, tbl = false;
+  const close = () => { if (ul) { o += '</ul>'; ul = false; } if (tbl) { o += '</table>'; tbl = false; } };
+  for (const l of t.split('\n')) {
+    if (l.startsWith('```')) { close(); o += code ? '</code></pre>' : '<pre><code>'; code = !code; continue; }
+    if (code) { o += e(l) + '\n'; continue; }
+    let m; if ((m = /^(#{1,3}) (.*)/.exec(l))) { close(); o += `<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`; }
+    else if ((m = /^[-*] (.*)/.exec(l)) || (m = /^  [-*] (.*)/.exec(l))) { if (tbl) close(); if (!ul) { o += '<ul>'; ul = true; } o += '<li>' + inl(m[1]) + '</li>'; }
+    else if (l.startsWith('|')) { if (/^\|[-| ]+\|$/.test(l)) continue; if (ul) close(); if (!tbl) { o += '<table>'; tbl = true; } o += '<tr>' + l.split('|').slice(1, -1).map((c) => '<td>' + inl(c.trim()) + '</td>').join('') + '</tr>'; }
+    else if (l.trim()) { close(); o += '<p>' + inl(l) + '</p>'; } else close();
+  } close(); return o; };
+let helpDoc = null, helpShowing = 'readme';
+const showHelp = () => { $('#hTitle').textContent = helpShowing === 'readme' ? 'Help · Stuntman v' + helpDoc.version : 'Changelog'; $('#hTab').textContent = helpShowing === 'readme' ? 'Changelog' : 'Help'; $('#hBody').innerHTML = md(helpDoc[helpShowing]); $('#hBody').scrollTop = 0; };
+$('#helpBtn').onclick = async () => { helpDoc = await api('/api/readme'); helpShowing = 'readme'; showHelp(); $('#hdlg').showModal(); };
+$('#hTab').onclick = () => { helpShowing = helpShowing === 'readme' ? 'changelog' : 'readme'; showHelp(); };
+$('#hNo').onclick = () => $('#hdlg').close();
+$('#settingsBtn').onclick = async () => {
+  const j = await api('/api/settings'); $('#sPort').value = j.settings.dashPort; $('#sHost').value = j.settings.host; $('#sFx').checked = j.settings.fx; $('#sErr').textContent = ''; $('#sdlg').showModal();
+};
+$('#sNo').onclick = () => $('#sdlg').close();
+$('#sYes').onclick = async () => {
+  try {
+    const r = await api('/api/settings', { dashPort: +$('#sPort').value, host: $('#sHost').value.trim() || 'localhost', fx: $('#sFx').checked });
+    $('#sdlg').close(); S.fx = r.settings.fx; document.body.classList.toggle('fx', S.fx); meta.host = r.settings.host;
+    if (r.moved) { toast('Moving to port ' + r.settings.dashPort + '…'); setTimeout(() => (location.href = location.protocol + '//' + location.hostname + ':' + r.settings.dashPort + '/'), 900); return; }
+    for (const el of cards.values()) el._sig = ''; render(); toast('Settings saved');
+  } catch (x) { $('#sErr').textContent = x.message; }
+};
+
+// the "..." menu of a card
+const menu = $('#menu');
+function showMenu(btn, m) {
+  menu.innerHTML = `<button data-m="reset" ${m.running ? '' : 'disabled'}>Reset data</button><button data-m="duplicate">Duplicate</button><button data-m="export">Export…</button>${m.protected ? '' : '<button class="danger" data-m="delete">Delete…</button>'}`;
+  const r = btn.getBoundingClientRect(); menu.hidden = false; menu.style.left = Math.min(r.left, innerWidth - 190) + 'px'; menu.style.top = r.bottom + 4 + 'px'; menu._m = m;
+}
+document.addEventListener('click', async (e) => {
+  if (menu.hidden) return;
+  const b = e.target.closest('#menu button'), m = menu._m; if (!e.target.closest('button[data-a=menu]')) menu.hidden = true; if (!b || b.disabled) return;
+  const w = b.dataset.m;
+  if (w === 'reset') act(m.id, 'reset', {}, 'Data reset');
+  else if (w === 'duplicate') act(m.id, 'duplicate', {}, 'Duplicated');
+  else if (w === 'export') { const r = await fetch(`/api/mocks/${m.id}/export`), url = URL.createObjectURL(await r.blob()), a = Object.assign(document.createElement('a'), { href: url, download: m.name + '.stuntman.json' }); a.click(); URL.revokeObjectURL(url); }
+  else if (w === 'delete') {
+    if (!(await ask(`Delete ${m.target || m.name}?`, 'Its endpoints.json and catalog.json are removed. This cannot be undone.', 'Delete'))) return;
+    busy = true; try { await api('/api/mocks/' + m.id, undefined, 'DELETE'); toast('Deleted'); } catch (x) { toast(x.message, true); } busy = false; refresh();
+  }
+}, true);
+
+// activity drawer: live request log and failure injection
+let actT = null;
+function closeDrawer() { clearInterval(actT); $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); }
+$('#scrim').onclick = closeDrawer;
+function openActivity(m) {
+  const d = $('#drawer'); d.classList.add('open'); $('#scrim').classList.add('open');
+  const faults = [401, 403, 404, 409, 429, 500];
+  d.innerHTML = `<div class="row"><h2 class="grow ell" style="margin:0">${esc(m.target || m.name)} · activity</h2><button id="dclose">✕</button></div>
+    ${m.running ? `<div><div class="mut" style="margin-bottom:.4rem">Fail the next call with</div><div class="row" style="flex-wrap:wrap">${faults.map((s) => `<button data-fs="${s}">${s}</button>`).join('')}<button data-fs="slow">slow 5s</button><span class="grow"></span><button data-fs="clear">Clear faults</button></div></div>
+    <div class="logbox"><table><tbody id="logrows"></tbody></table></div>` : '<div class="mut">Start the mock to see its requests and to inject failures.</div>'}`;
+  $('#dclose').onclick = closeDrawer;
+  if (!m.running) return;
+  d.onclick = async (e) => {
+    const s = e.target.dataset.fs; if (!s) return;
+    try { if (s === 'clear') { await api(`/api/mocks/${m.id}/clearfaults`, {}); toast('Faults cleared'); } else { await api(`/api/mocks/${m.id}/fault`, s === 'slow' ? { status: 0, delayMs: 5000 } : { status: +s }); toast(s === 'slow' ? 'Next call is delayed 5s' : `Next call fails with ${s}`); } } catch (x) { toast(x.message, true); }
+  };
+  const poll = async () => {
+    try {
+      const log = await (await fetch(`/api/mocks/${m.id}/log`)).json(), el = $('#logrows'); if (!el) return;
+      el.innerHTML = [...log].reverse().slice(0, 80).map((r) => `<tr><td class="mut">${esc(r.t)}</td><td><b>${esc(r.method)}</b></td><td class="ell" style="max-width:15rem">${esc(r.path)}</td><td class="st2 s${String(r.status)[0]}">${r.status}</td><td class="mut">${r.ms} ms</td><td class="flt">${r.fault ? 'fault' : ''}</td></tr>`).join('') || '<tr><td class="mut">No calls yet.</td></tr>';
+    } catch { /* mock stopped */ }
+  };
+  poll(); clearInterval(actT); actT = setInterval(poll, 1500);
+}
+
+// connect dialog: everything a connector needs, with copy buttons
+async function openConnect(m) {
+  try {
+    const c = await (await fetch(`/api/mocks/${m.id}/connect`)).json(), d = $('#cdlg');
+    d.innerHTML = `<h2>Connect to ${esc(m.target || m.name)}</h2><div class="kv">${c.rows.map(([k, v], i) => `<span class="mut">${esc(k)}</span><code class="ell" title="${esc(v)}">${esc(v)}</code><button data-c="${i}">Copy</button>`).join('')}</div>
+      <div class="mut" style="margin-bottom:.3rem">PowerShell</div><pre class="code">${esc(c.sample)}</pre>
+      <div class="row"><span class="mut grow">${m.running ? '' : 'The mock is stopped: start it first.'}</span><button data-c="sample">Copy sample</button><button id="cclose" class="go">Close</button></div>`;
+    d.onclick = (e) => { const k = e.target.dataset.c; if (k == null) return; navigator.clipboard.writeText(k === 'sample' ? c.sample : c.rows[+k][1]); toast('Copied'); };
+    $('#cclose').onclick = () => d.close(); d.showModal();
+  } catch (x) { toast(x.message, true); }
+}
+
+// ---------- edit a mock ----------
+let E = null; // { m, cfg, ops, hasSpec, on: Set of "METHOD /path", tab, res }
+const ekey = (e) => e.method + ' ' + e.path;
+const mainName = (c) => c.endpoints.find((e) => !e.resource)?.action?.split(':')[0] || 'main';
+const resOf = (c, n) => (n === mainName(c) ? c.resource : c.resources[n]);
+const resNames = (c) => [mainName(c), ...Object.keys(c.resources || {})];
+async function openEdit(m) {
+  view = 'edit'; $('#home').hidden = true; $('#editv').hidden = false; $('#eerr').textContent = '';
+  $('#etitle').textContent = 'Edit ' + (m.target || m.name);
+  try { E = { m, tab: 'endpoints', res: null, ...(await api('/api/mocks/' + m.id + '/edit')) }; E.on = new Set(E.cfg.endpoints.map(ekey)); E.res = mainName(E.cfg); all2(); render2(); } catch (x) { $('#eerr').textContent = x.message; }
+}
+function all2() { // the operations list = the spec's operations plus endpoints that are only in the file
+  const known = new Set(E.ops.map((o) => o.key));
+  E.all = [...E.ops, ...E.cfg.endpoints.filter((e) => !known.has(ekey(e))).map((e) => ({ key: ekey(e), method: e.method, path: e.path, tag: e.path.split('/').filter(Boolean)[0] || '/', summary: e.action }))];
+}
+function syncJson() { // leaving the JSON tab: take its text as the config
+  if (E.tab !== 'json') return true;
+  try { E.cfg = JSON.parse($('#ejson').value); E.cfg.endpoints.length; $('#eerr').textContent = ''; return true; } catch (x) { $('#eerr').textContent = 'JSON: ' + x.message; return false; }
+}
+document.querySelector('.tabs').onclick = (e) => {
+  const t = e.target.dataset.t; if (!t || !syncJson()) return;
+  if (E.tab === 'json') E.on = new Set(E.cfg.endpoints.map(ekey)); // the JSON may have changed which endpoints exist
+  E.tab = t; all2(); render2();
+};
+const val = (o, p) => p.split('.').reduce((a, k) => a?.[k], o) ?? '';
+const setp = (o, p, v) => { const ks = p.split('.'); const l = ks.pop(); const t = ks.reduce((a, k) => (a[k] ??= {}), o); if (v === '') delete t[l]; else t[l] = v; };
+function render2() {
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === E.tab));
+  const c = E.cfg, el = $('#ebody');
+  if (E.tab === 'general') {
+    const f = (label, p, type = 'text') => `<label class="fld"><span class="mut">${label}</span><input type="${type}" data-p="${p}" value="${esc(val(c, p))}"></label>`;
+    const t = (c.auth || {}).type || 'none';
+    el.innerHTML = `<div class="form">${f('Name', 'target')}${f('Port', 'port', 'number')}${f('Base path', 'basePath')}
+      <label class="fld"><span class="mut">Authentication</span><select data-p="auth.type">${['none', 'apikey', 'basic', 'bearer', 'oauth2'].map((x) => `<option ${x === t ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${{ none: '', apikey: f('Header', 'auth.header') + f('Key', 'auth.key'), basic: f('Username', 'auth.username') + f('Password', 'auth.password'), bearer: f('Token', 'auth.token'),
+          oauth2: f('Token path (after base path)', 'auth.tokenPath') + f('Client id', 'auth.clientId') + f('Client secret', 'auth.clientSecret') }[t]}</div>`;
+  } else if (E.tab === 'endpoints') {
+    const groups = {}; for (const o of E.all) (groups[o.tag] ||= []).push(o);
+    el.innerHTML = `<div class="bar"><input type="text" id="eq" placeholder="Filter" size="24"><button id="eall">All</button><button id="enone">None</button><span class="mut" id="ecount"></span><span class="grow"></span>
+      <span class="mut">${E.hasSpec ? 'Every operation of the spec is listed.' : 'No spec kept for this mock: only its current endpoints are listed.'}</span><button id="espec">${E.hasSpec ? 'Replace' : 'Load'} spec…</button><input type="file" id="efile" accept=".json,.yaml,.yml" hidden><input type="text" id="eurl" placeholder="…or the URL of a newer spec" value="${esc(E.sourceUrl || '')}" style="width:20rem"><button id="eurlGo">Update from URL</button></div>` +
+      Object.entries(groups).map(([t, ops]) => `<div class="grp">${esc(t)}</div>` + ops.map((o) => {
+        const cur = E.cfg.endpoints.find((e) => ekey(e) === o.key), off = o.reason && !cur;
+        return `<label class="op ${off ? 'off' : ''}" data-t="${esc((o.key + ' ' + (o.summary || '')).toLowerCase())}" title="${esc(off ? o.reason : '')}"><input type="checkbox" value="${esc(o.key)}" ${E.on.has(o.key) ? 'checked' : ''} ${off ? 'disabled' : ''}>
+          <span class="m ${o.method}">${o.method}</span><span class="mono">${esc(o.path)}</span><span class="mut grow">${esc(off ? 'not mockable: ' + o.reason : o.summary)}</span>${E.diff?.added.includes(o.key) ? '<span class="chip">new</span>' : E.diff?.changed.includes(o.key) ? '<span class="chip warn">changed</span>' : E.diff?.removed.includes(o.key) ? '<span class="chip warn">removed from spec</span>' : ''}
+          ${cur ? `<span class="mut">status</span><input type="number" data-st="${esc(o.key)}" value="${cur.successStatus ?? ''}" style="width:4.5rem">` : ''}</label>`;
+      }).join('')).join('');
+    if (E.diff) { const d = E.diff; el.querySelector('.bar').insertAdjacentHTML('afterend', `<div class="banner"><b>Spec replaced:</b> ${d.added.length} new, ${d.removed.length} removed, ${d.changed.length} changed. New operations are listed unticked: tick the ones you want. Changed ones keep your current endpoint until you re-add them.${['added', 'removed', 'changed'].filter((k) => d[k].length).map((k) => `<details><summary>${k} (${d[k].length})</summary><div class="mono">${d[k].map(esc).join('<br>')}</div></details>`).join('')}</div>`); }
+    ecount();
+  } else if (E.tab === 'data') {
+    const r = resOf(c, E.res) || (E.res = mainName(c), c.resource), rows = r.seedRows || (r.seedRows = []);
+    const cols = [...new Set(rows.flatMap(Object.keys))], pg = r.pagination || { type: 'none' };
+    const cell = (v, i, k) => typeof v === 'boolean' ? `<input type="checkbox" data-r="${i}" data-c="${esc(k)}" ${v ? 'checked' : ''}>`
+      : `<input type="${typeof v === 'number' ? 'number' : 'text'}" data-r="${i}" data-c="${esc(k)}" value="${esc(v !== null && typeof v === 'object' ? JSON.stringify(v) : v ?? '')}">`;
+    el.innerHTML = `<div class="bar">${resNames(c).map((n) => `<button data-res="${esc(n)}" class="${n === E.res ? 'go' : ''}">${esc(n)} <span class="mut">${(resOf(c, n).seedRows || []).length}</span></button>`).join('')}</div>
+      <div class="form" style="margin:.6rem 0"><label class="fld"><span class="mut">Required fields (comma separated)</span><input type="text" data-rq value="${esc((r.required || []).join(', '))}"></label>
+        <label class="fld"><span class="mut">Paging</span><select data-pg>${['none', 'offset', 'page'].map((x) => `<option ${x === pg.type ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+        <label class="fld"><span class="mut">Default page size</span><input type="number" data-pl value="${pg.defaultLimit ?? ''}"></label>
+        <span class="mut">id field: <code>${esc(r.idField || 'id')}</code>${r.listKey ? ` · list key: <code>${esc(r.listKey)}</code>` : ''}</span></div>
+      <div class="scroll"><table class="dgrid"><thead><tr>${cols.map((k) => `<th>${esc(k)}</th>`).join('')}<th></th></tr></thead><tbody>${rows.map((row, i) => `<tr>${cols.map((k) => `<td>${cell(row[k], i, k)}</td>`).join('')}<td><button data-del="${i}" title="Delete row">✕</button></td></tr>`).join('')}</tbody></table></div>
+      <div style="margin-top:.6rem"><button id="eadd">+ Add row</button> <span class="mut">${rows.length} rows. A new row copies the last one with a new id.</span></div>`;
+  } else {
+    el.innerHTML = '<textarea id="ejson" spellcheck="false"></textarea>'; $('#ejson').value = JSON.stringify(c, null, 2);
+  }
+}
+const ecount = () => { const n = document.querySelectorAll('#ebody label.op input[type=checkbox]:checked').length; const x = $('#ecount'); if (x) x.textContent = n + ' selected'; };
+const eb = $('#ebody');
+eb.addEventListener('input', (e) => {
+  const t = e.target, c = E.cfg;
+  if (t.dataset.p) { const n = t.type === 'number'; setp(c, t.dataset.p, n ? (t.value === '' ? '' : +t.value) : t.value); }
+  else if (t.dataset.st) { const x = c.endpoints.find((q) => ekey(q) === t.dataset.st); if (t.value === '') delete x.successStatus; else x.successStatus = +t.value; }
+  else if (t.dataset.rq != null) resOf(c, E.res).required = t.value.split(',').map((x) => x.trim()).filter(Boolean);
+  else if (t.dataset.pl != null) { const r = resOf(c, E.res); r.pagination = { ...(r.pagination || { type: 'none' }), defaultLimit: t.value === '' ? undefined : +t.value }; }
+  else if (t.dataset.c) { // a grid cell keeps the type of the value it replaces
+    const rows = resOf(c, E.res).seedRows, row = rows[+t.dataset.r], old = row[t.dataset.c] ?? rows.find((q) => q[t.dataset.c] != null)?.[t.dataset.c];
+    let v = t.type === 'checkbox' ? t.checked : t.value; t.style.outline = '';
+    if (typeof old === 'number') v = v === '' ? null : +v;
+    else if (old !== null && typeof old === 'object') try { v = JSON.parse(v); } catch { t.style.outline = '2px solid var(--bad)'; return; }
+    row[t.dataset.c] = v;
+  }
+});
+eb.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.p === 'auth.type') { E.cfg.auth = { type: t.value }; render2(); }
+  else if (t.dataset.pg != null) { const r = resOf(E.cfg, E.res); r.pagination = { ...(r.pagination || {}), type: t.value }; }
+  else if (t.type === 'checkbox' && t.closest('label.op')) { t.checked ? E.on.add(t.value) : E.on.delete(t.value); ecount(); }
+});
+eb.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.res) { E.res = t.dataset.res; render2(); }
+  else if (t.dataset.del != null) { resOf(E.cfg, E.res).seedRows.splice(+t.dataset.del, 1); render2(); }
+  else if (t.id === 'eadd') {
+    const r = resOf(E.cfg, E.res), rows = r.seedRows, idf = r.idField || 'id', last = rows.at(-1) || {}, n = JSON.parse(JSON.stringify(last)), cur = last[idf];
+    const ids = rows.map((x) => x[idf]).filter((x) => /^\d+$/.test(x)).map(Number);
+    n[idf] = /^\d+$/.test(cur) ? (typeof cur === 'number' ? Math.max(...ids) + 1 : String(Math.max(...ids) + 1)) : cur != null ? cur + '-copy' : undefined;
+    if (n[idf] === undefined) delete n[idf]; rows.push(n); render2();
+  } else if (t.id === 'eall') { document.querySelectorAll('#ebody label.op input[type=checkbox]:not(:disabled)').forEach((b) => { if (b.closest('label').style.display !== 'none') { b.checked = true; E.on.add(b.value); } }); ecount(); }
+  else if (t.id === 'enone') { document.querySelectorAll('#ebody label.op input[type=checkbox]').forEach((b) => { b.checked = false; E.on.delete(b.value); }); ecount(); }
+  else if (t.id === 'espec') $('#efile').click();
+});
+eb.addEventListener('input', (e) => {
+  if (e.target.id !== 'eq') return; const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#ebody label.op').forEach((l) => (l.style.display = l.dataset.t.includes(q) ? '' : 'none'));
+});
+eb.addEventListener('click', async (e) => {
+  if (e.target.id !== 'eurlGo') return; const url = $('#eurl').value.trim(); if (!url) return; e.target.disabled = true;
+  try { const d = await api('/api/mocks/' + E.m.id + '/catalog', { path: url }); E.ops = d.ops; E.hasSpec = true; E.diff = d.diff; E.sourceUrl = d.sourceUrl; all2(); render2(); $('#eerr').textContent = ''; } catch (x) { $('#eerr').textContent = x.message; e.target.disabled = false; }
+});
+eb.addEventListener('change', async (e) => {
+  if (e.target.id !== 'efile' || !e.target.files[0]) return; const f = e.target.files[0];
+  try {
+    const up = await api('/api/upload', { name: f.name, text: await f.text() });
+    const d = await api('/api/mocks/' + E.m.id + '/catalog', { path: up.path }); E.ops = d.ops; E.hasSpec = true; E.diff = d.diff; all2(); render2(); $('#eerr').textContent = '';
+  } catch (x) { $('#eerr').textContent = x.message; }
+});
+$('#eback').onclick = () => { view = 'home'; $('#editv').hidden = true; $('#home').hidden = false; refresh(); };
+$('#esave').onclick = async () => {
+  if (!syncJson()) return; $('#eerr').textContent = '';
+  if (E.tab === 'json') E.on = new Set(E.cfg.endpoints.map(ekey));
+  try { await api('/api/mocks/' + E.m.id + '/config', { cfg: E.cfg, keys: [...E.on] }); $('#eback').click(); } catch (x) { $('#eerr').textContent = x.message; }
+};
+document.addEventListener('keydown', (e) => { if (view === 'edit' && (e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); $('#esave').click(); } });
+
+// ---------- new mock ----------
+let boxes = [], specPath = '';
+function openNew(p) {
+  view = 'new'; $('#home').hidden = true; $('#newv').hidden = false; $('#picker').hidden = true; $('#loadErr').textContent = '';
+  const used = mocks.map((m) => m.port); $('#port').value = Math.max(5006, ...used) + 1;
+  if (p) { $('#spec').value = p; load(); }
+}
+$('#back').onclick = () => { view = 'home'; $('#newv').hidden = true; $('#home').hidden = false; refresh(); };
+$('#browse').onclick = () => $('#file').click();
+$('#file').onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try { $('#spec').value = (await api('/api/upload', { name: f.name, text: await f.text() })).path; load(); } catch (x) { $('#loadErr').textContent = x.message; }
+};
+$('#load').onclick = load; $('#spec').onkeydown = (e) => e.key === 'Enter' && load();
+async function load() {
+  $('#loadErr').textContent = ''; $('#picker').hidden = true; specPath = $('#spec').value.trim();
+  try {
+    const c = await api('/api/spec', { path: specPath });
+    $('#meta').textContent = `${c.title} · basePath ${c.basePath || '/'} · auth ${c.auth || 'none'} · ${c.operations.length} operations ${(c.notes || []).join(' · ')}`;
+    $('#name').value = c.title.replace(/[^\w.-]+/g, '_');
+    const initial = c.operations.length <= 40, groups = {}; // a big spec starts empty, a small one full
+    for (const o of c.operations) (groups[o.tag] ||= []).push(o);
+    $('#list').innerHTML = Object.entries(groups).map(([t, ops]) => `<div class="grp" data-g="${esc(t)}">${esc(t)} <button data-a="1">all</button><button data-a="0">none</button></div>` +
+      ops.map((o) => `<label class="op ${o.reason ? 'off' : ''}" data-t="${esc((o.key + ' ' + (o.summary || '')).toLowerCase())}" data-g="${esc(t)}" title="${esc(o.reason || '')}">
+        <input type="checkbox" value="${esc(o.key)}" ${o.reason ? 'disabled' : initial ? 'checked' : ''}><span class="m ${o.method}">${o.method}</span><span class="mono">${esc(o.path)}</span><span class="mut">${esc(o.reason ? 'not mockable: ' + o.reason : o.summary)}</span></label>`).join('')).join('');
+    boxes = [...document.querySelectorAll('#list input')]; count(); $('#picker').hidden = false;
+  } catch (x) { $('#loadErr').textContent = x.message; }
+}
+const vis = (b) => b.closest('label').style.display !== 'none';
+const count = () => ($('#count').textContent = boxes.filter((b) => b.checked).length + ' selected');
+$('#list').addEventListener('change', count);
+$('#list').addEventListener('click', (e) => {
+  const g = e.target.closest('.grp button')?.parentElement.dataset.g; if (g == null) return;
+  boxes.filter((b) => b.closest('label').dataset.g === g && !b.disabled && vis(b)).forEach((b) => (b.checked = e.target.dataset.a === '1')); count();
+});
+$('#all').onclick = () => { boxes.filter((b) => !b.disabled && vis(b)).forEach((b) => (b.checked = true)); count(); };
+$('#none').onclick = () => { boxes.forEach((b) => (b.checked = false)); count(); };
+$('#q').oninput = (e) => { const t = e.target.value.toLowerCase(); document.querySelectorAll('label.op').forEach((l) => (l.style.display = l.dataset.t.includes(t) ? '' : 'none')); };
+$('#build').onclick = async () => {
+  const body = { path: specPath, keys: boxes.filter((b) => b.checked).map((b) => b.value), port: $('#port').value, name: $('#name').value, start: $('#autostart').checked };
+  try {
+    try { await api('/api/build', body); }
+    catch (x) { if (x.status !== 409 || !(await ask('Replace the existing mock?', x.message + '. Building replaces its endpoints and data.', 'Replace'))) throw x; await api('/api/build', { ...body, overwrite: true }); }
+    $('#back').click();
+  } catch (x) { $('#loadErr').textContent = x.message; }
+};
+refresh().catch((e) => toast(e.message, true));
+</script>
+</body>
+</html>

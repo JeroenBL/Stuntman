@@ -1,0 +1,347 @@
+{
+  "port": 5102,
+  "target": "Example Target API",
+  "basePath": "",
+  "auth": {
+    "type": "oauth2",
+    "tokenPath": "/api/oauth/token",
+    "clientId": "stuntman",
+    "clientSecret": "stuntman-secret"
+  },
+  "resource": {
+    "name": "user",
+    "idField": "Id",
+    "pagination": {
+      "type": "none"
+    },
+    "required": [
+      "Active",
+      "Email",
+      "EmployeeId",
+      "FirstName",
+      "LastName"
+    ],
+    "seedRows": [
+      {
+        "Id": 1,
+        "EmployeeId": "100000",
+        "FirstName": "Pieter",
+        "LastName": "van den Berg",
+        "Email": "pieter.berg@example.com",
+        "Active": true
+      },
+      {
+        "Id": 2,
+        "EmployeeId": "100001",
+        "FirstName": "Bärbel",
+        "LastName": "Köhler",
+        "Email": "baerbel.koehler@example.com",
+        "Active": true
+      },
+      {
+        "Id": 3,
+        "EmployeeId": "100002",
+        "FirstName": "François",
+        "LastName": "Lefèvre",
+        "Email": "francois.lefevre@example.com",
+        "Active": true
+      },
+      {
+        "Id": 4,
+        "EmployeeId": "100003",
+        "FirstName": "Charlotte",
+        "LastName": "Maes",
+        "Email": "charlotte.maes@example.com",
+        "Active": true
+      },
+      {
+        "Id": 5,
+        "EmployeeId": "100004",
+        "FirstName": "Lars",
+        "LastName": "Karlsson",
+        "Email": "lars.karlsson@example.com",
+        "Active": false
+      },
+      {
+        "Id": 6,
+        "EmployeeId": "100005",
+        "FirstName": "Małgorzata",
+        "LastName": "Wiśniewska",
+        "Email": "malgorzata.wisniewska@example.com",
+        "Active": true
+      },
+      {
+        "Id": 7,
+        "EmployeeId": "100006",
+        "FirstName": "Álvaro",
+        "LastName": "Rodríguez",
+        "Email": "alvaro.rodriguez@example.com",
+        "Active": true
+      },
+      {
+        "Id": 8,
+        "EmployeeId": "100007",
+        "FirstName": "Fleur",
+        "LastName": "de Boer",
+        "Email": "fleur.boer@example.com",
+        "Active": true
+      },
+      {
+        "Id": 9,
+        "EmployeeId": "100008",
+        "FirstName": "Tomáš",
+        "LastName": "Dvořák",
+        "Email": "tomas.dvorak@example.com",
+        "Active": true
+      },
+      {
+        "Id": 10,
+        "EmployeeId": "100009",
+        "FirstName": "Sabine",
+        "LastName": "Groß",
+        "Email": "sabine.gross@example.com",
+        "Active": false
+      },
+      {
+        "Id": 11,
+        "EmployeeId": "100010",
+        "FirstName": "Marloes",
+        "LastName": "van den Berg",
+        "Email": "marloes.berg@example.com",
+        "Active": true
+      },
+      {
+        "Id": 12,
+        "EmployeeId": "100011",
+        "FirstName": "Björn",
+        "LastName": "Köhler",
+        "Email": "bjoern.koehler@example.com",
+        "Active": true
+      },
+      {
+        "Id": 13,
+        "EmployeeId": "100012",
+        "FirstName": "Gaëlle",
+        "LastName": "Martin",
+        "Email": "gaelle.martin@example.com",
+        "Active": true
+      },
+      {
+        "Id": 14,
+        "EmployeeId": "100013",
+        "FirstName": "Thomas",
+        "LastName": "Claes",
+        "Email": "thomas.claes@example.com",
+        "Active": true
+      },
+      {
+        "Id": 15,
+        "EmployeeId": "100014",
+        "FirstName": "Maja",
+        "LastName": "Sjöberg",
+        "Email": "maja.sjoberg@example.com",
+        "Active": false
+      },
+      {
+        "Id": 16,
+        "EmployeeId": "100015",
+        "FirstName": "Krzysztof",
+        "LastName": "Kowalski",
+        "Email": "krzysztof.kowalski@example.com",
+        "Active": true
+      },
+      {
+        "Id": 17,
+        "EmployeeId": "100016",
+        "FirstName": "Ángela",
+        "LastName": "Gómez",
+        "Email": "angela.gomez@example.com",
+        "Active": true
+      },
+      {
+        "Id": 18,
+        "EmployeeId": "100017",
+        "FirstName": "Jan",
+        "LastName": "de Boer",
+        "Email": "jan.boer@example.com",
+        "Active": true
+      },
+      {
+        "Id": 19,
+        "EmployeeId": "100018",
+        "FirstName": "Šárka",
+        "LastName": "Nováková",
+        "Email": "sarka.novakova@example.com",
+        "Active": true
+      },
+      {
+        "Id": 20,
+        "EmployeeId": "100019",
+        "FirstName": "Günther",
+        "LastName": "Groß",
+        "Email": "guenther.gross@example.com",
+        "Active": false
+      }
+    ]
+  },
+  "resources": {
+    "roles": {
+      "name": "role",
+      "idField": "Id",
+      "pagination": {
+        "type": "none",
+        "defaultLimit": 10
+      },
+      "required": [],
+      "seedRows": [
+        {
+          "Id": 1,
+          "DisplayName": "Admin"
+        },
+        {
+          "Id": 2,
+          "DisplayName": "Manager"
+        },
+        {
+          "Id": 3,
+          "DisplayName": "Employee"
+        }
+      ]
+    },
+    "authorizations": {
+      "name": "authorization",
+      "idField": "id",
+      "pagination": {
+        "type": "none"
+      },
+      "required": [
+        "RoleId",
+        "UserId"
+      ],
+      "seedRows": [
+        {
+          "RoleId": 1,
+          "UserId": 1,
+          "id": 1
+        },
+        {
+          "RoleId": 2,
+          "UserId": 2,
+          "id": 2
+        },
+        {
+          "RoleId": 3,
+          "UserId": 3,
+          "id": 3
+        }
+      ]
+    }
+  },
+  "endpoints": [
+    {
+      "action": "users: list",
+      "method": "GET",
+      "path": "/api/users",
+      "op": "list",
+      "status": "confirmed",
+      "successStatus": 200
+    },
+    {
+      "action": "users: create",
+      "method": "POST",
+      "path": "/api/users",
+      "op": "create",
+      "status": "confirmed",
+      "successStatus": 201
+    },
+    {
+      "action": "users: get",
+      "method": "GET",
+      "path": "/api/users/employeeid/{employeeid}",
+      "op": "get",
+      "status": "confirmed",
+      "successStatus": 200
+    },
+    {
+      "action": "users: get",
+      "method": "GET",
+      "path": "/api/users/{id}",
+      "op": "get",
+      "status": "confirmed",
+      "successStatus": 200
+    },
+    {
+      "action": "users: update",
+      "method": "PATCH",
+      "path": "/api/users/{id}",
+      "op": "update",
+      "status": "confirmed",
+      "successStatus": 200
+    },
+    {
+      "action": "users: delete",
+      "method": "DELETE",
+      "path": "/api/users/{id}",
+      "op": "delete",
+      "status": "confirmed",
+      "successStatus": 204
+    },
+    {
+      "action": "roles: list",
+      "method": "GET",
+      "path": "/api/roles",
+      "op": "list",
+      "status": "confirmed",
+      "successStatus": 200,
+      "resource": "roles"
+    },
+    {
+      "action": "authorizations: list",
+      "method": "GET",
+      "path": "/api/authorizations",
+      "op": "list",
+      "status": "confirmed",
+      "successStatus": 200,
+      "resource": "authorizations"
+    },
+    {
+      "action": "authorizations: create",
+      "method": "POST",
+      "path": "/api/authorizations",
+      "op": "create",
+      "status": "confirmed",
+      "successStatus": 200,
+      "resource": "authorizations"
+    },
+    {
+      "action": "authorizations: list",
+      "method": "GET",
+      "path": "/api/authorizations/user/{userId}",
+      "op": "list",
+      "status": "confirmed",
+      "successStatus": 200,
+      "resource": "authorizations"
+    },
+    {
+      "action": "authorizations: delete",
+      "method": "DELETE",
+      "path": "/api/authorizations/{id}",
+      "op": "delete",
+      "status": "confirmed",
+      "successStatus": 204,
+      "resource": "authorizations"
+    }
+  ],
+  "expect": [
+    {
+      "key": "GET /api/users",
+      "min": 0,
+      "max": null
+    },
+    {
+      "key": "GET /api/users/employeeid/{employeeid}",
+      "min": 0,
+      "max": null
+    }
+  ]
+}
